@@ -10,13 +10,14 @@ import { extrairToken } from './rota'
 type Estado =
   | { tipo: 'carregando' }
   | { tipo: 'pronto'; cardapio: CardapioPublico }
+  | { tipo: 'sem-mesa' }
   | { tipo: 'nao-encontrada' }
   | { tipo: 'erro' }
 
 export default function App() {
   const token = extrairToken(window.location.pathname)
   const [estado, setEstado] = useState<Estado>(
-    token ? { tipo: 'carregando' } : { tipo: 'nao-encontrada' },
+    token ? { tipo: 'carregando' } : { tipo: 'sem-mesa' },
   )
 
   const buscar = useCallback(() => {
@@ -47,6 +48,13 @@ export default function App() {
   switch (estado.tipo) {
     case 'carregando':
       return <main className="aviso-tela" aria-busy="true">Carregando cardápio…</main>
+    case 'sem-mesa':
+      return (
+        <main className="aviso-tela">
+          <h1>Bem-vindo!</h1>
+          <p>Aponte a câmera do celular para o QR code da sua mesa para ver o cardápio.</p>
+        </main>
+      )
     case 'nao-encontrada':
       return (
         <main className="aviso-tela">
