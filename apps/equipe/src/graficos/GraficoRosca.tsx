@@ -20,7 +20,7 @@ export default function GraficoRosca({
 
   const total = dados.reduce((s, d) => s + Math.max(0, d.valor), 0)
   const pct = (v: number) => Math.round((100 * Math.max(0, v)) / total)
-  const inicios = dados.reduce<number[]>((acc, d, i) => {
+  const inicios = dados.reduce<number[]>((acc, _d, i) => {
     acc.push(i === 0 ? 0 : acc[i - 1] + (Math.max(0, dados[i - 1].valor) / total) * VOLTA)
     return acc
   }, [])
