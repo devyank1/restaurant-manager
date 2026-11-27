@@ -13,7 +13,9 @@ import PainelEstacao from './paineis/PainelEstacao'
 import TelaMesa from './mesa/TelaMesa'
 import TodasMesas from './mesas/TodasMesas'
 import TelaProducao from './producao/TelaProducao'
-import { caminhoAtual, navegar, useRota, voltaDe } from './rotas'
+import CascaGerente from './casca/CascaGerente'
+import { caminhoAtual, navegar, useRota, voltaDe, type Rota } from './rotas'
+import { aplicarTema, lembrarPapel } from './tema/tema'
 import './estilo/app.css'
 
 export default function App() {
@@ -26,6 +28,12 @@ export default function App() {
       .then(setUsuario)
       .catch(() => setUsuario(null))
   }, [])
+
+  // Tema: só o gerente escolhe; o aparelho lembra o papel para o próximo boot.
+  useEffect(() => {
+    if (usuario) lembrarPapel(usuario.papel)
+    if (usuario !== undefined) aplicarTema(usuario?.papel ?? null)
+  }, [usuario])
 
   if (usuario === undefined) return <p className="carregando">Carregando…</p>
 
@@ -48,6 +56,17 @@ export default function App() {
     navegar('/login')
   }
 
+  if (usuario.papel === 'DONO') {
+    return (
+      <>
+        <CascaGerente usuario={usuario} rota={rota} onSair={sair}>
+          <TelasGerente rota={rota} usuario={usuario} />
+        </CascaGerente>
+        <Comemoracao />
+      </>
+    )
+  }
+
   return (
     <div className="app">
       <Topo
@@ -64,19 +83,6 @@ export default function App() {
         ) : (
           <TelaProducao />
         )
-      ) : usuario.papel === 'DONO' ? (
-        // O dono não cuida do salão nem da produção: início e estoque.
-        rota.nome.startsWith('estoque') ? (
-          <TelaEstoqueRotas rota={rota} />
-        ) : rota.nome === 'tempos' ? (
-          <TelaTempos />
-        ) : rota.nome === 'metas' ? (
-          <TelaMetas />
-        ) : rota.nome === 'meta-pessoa' ? (
-          <TelaMetaPessoa key={rota.id} id={rota.id} />
-        ) : (
-          <Inicio usuario={usuario} />
-        )
       ) : (
         <>
           {rota.nome === 'inicio' && <Inicio usuario={usuario} />}
@@ -87,4 +93,25 @@ export default function App() {
       )}
     </div>
   )
+}
+
+/** Telas do gerente: ele não cuida do salão nem da produção. */
+function TelasGerente({ rota, usuario }: { rota: Rota; usuario: UsuarioEquipe }) {
+  if (rota.nome.startsWith('estoque')) return <TelaEstoqueRotas rota={rota} />
+  switch (rota.nome) {
+    case 'tempos':
+      return <TelaTempos />
+    case 'metas':
+      return <TelaMetas />
+    case 'meta-pessoa':
+      return <TelaMetaPessoa key={rota.id} id={rota.id} />
+    case 'configuracoes':
+      return (
+        <main className="tela-configuracoes">
+          <p className="vazio">Em breve.</p>
+        </main>
+      )
+    default:
+      return <Inicio usuario={usuario} />
+  }
 }

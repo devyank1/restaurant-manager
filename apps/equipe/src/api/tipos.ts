@@ -8,6 +8,7 @@ export type UsuarioEquipe = {
   nome: string
   papel: Papel
   emTurno: boolean
+  restauranteNome: string
 }
 
 export type ChamadoEquipe = {

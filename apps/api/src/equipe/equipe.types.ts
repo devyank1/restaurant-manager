@@ -6,6 +6,7 @@ export type UsuarioEquipe = {
   nome: string;
   papel: PapelUsuario;
   emTurno: boolean;
+  restauranteNome: string;
 };
 
 /** O que viaja no JWT e fica em `req.usuario`. */

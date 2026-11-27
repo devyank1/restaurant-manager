@@ -21,7 +21,7 @@ describe('Meu dia', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     api.estado.paineis.eu = meuPainel({
       metaEquipe: [meta({ alvo: 40, atual: 12, pct: 30 })],
       eu: {

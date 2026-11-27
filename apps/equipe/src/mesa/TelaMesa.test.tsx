@@ -12,7 +12,7 @@ describe('Tela da mesa', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     api.estado.mesa = { tok7: mesa7() }
     api.estado.cardapio = cardapioDemo
     vi.stubGlobal('fetch', api.fetch)

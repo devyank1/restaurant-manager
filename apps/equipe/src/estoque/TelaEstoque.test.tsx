@@ -103,6 +103,6 @@ describe('Início do estoque', () => {
     render(<App />)
     const botao = await screen.findByRole('button', { name: 'Estoque · 2 acabando' })
     await userEvent.click(botao)
-    expect(await screen.findByRole('heading', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Estoque' })).toBeInTheDocument()
   })
 })

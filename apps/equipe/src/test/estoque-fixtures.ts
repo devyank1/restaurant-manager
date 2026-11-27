@@ -2,7 +2,7 @@
 import type { UsuarioEquipe } from '../api/tipos'
 import type { EstoqueFalso } from './estoque-falso'
 
-export const carla: UsuarioEquipe = { id: 'u-carla', nome: 'Carla', papel: 'DONO', emTurno: false }
+export const carla: UsuarioEquipe = { id: 'u-carla', nome: 'Carla', papel: 'DONO', emTurno: false, restauranteNome: 'Cantina Demo' }
 
 export function estoqueDemo(): EstoqueFalso {
   const granja = { id: 'granja', nome: 'Granja Boa', telefone: '(11) 98888-7777', observacao: null }

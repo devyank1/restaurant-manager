@@ -107,15 +107,13 @@ describe('App da equipe', () => {
     expect(screen.queryByRole('switch', { name: 'Em turno' })).not.toBeInTheDocument()
   })
 
-  it('Voltar no topo leva para a tela de cima; no início não aparece', async () => {
+  it('gerente: Voltar só nas telas internas; nas telas do menu não aparece', async () => {
     api.estado.usuario = { ...carla }
     window.history.replaceState({}, '', '/estoque/itens')
     render(<App />)
     await userEvent.click(await screen.findByRole('button', { name: 'Voltar' }))
     expect(window.location.pathname).toBe('/estoque')
-    await userEvent.click(await screen.findByRole('button', { name: 'Voltar' }))
-    expect(window.location.pathname).toBe('/')
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Estoque' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
   })
 

@@ -16,8 +16,8 @@ import type {
 type Resposta = { status: number; corpo?: unknown }
 type Rota = (corpo: unknown, caminho: string) => Resposta | undefined | Promise<Resposta>
 
-export const ana: UsuarioEquipe = { id: 'u-ana', nome: 'Ana', papel: 'GARCOM', emTurno: false }
-export const dani: UsuarioEquipe = { id: 'u-dani', nome: 'Dani', papel: 'COZINHA', emTurno: false }
+export const ana: UsuarioEquipe = { id: 'u-ana', nome: 'Ana', papel: 'GARCOM', emTurno: false, restauranteNome: 'Cantina Demo' }
+export const dani: UsuarioEquipe = { id: 'u-dani', nome: 'Dani', papel: 'COZINHA', emTurno: false, restauranteNome: 'Cantina Demo' }
 
 export function criarApiFalsa() {
   const estado = {

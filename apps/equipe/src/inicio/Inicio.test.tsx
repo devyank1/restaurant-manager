@@ -11,12 +11,12 @@ describe('Início', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     api.estado.mesas = mesasDemo
     vi.stubGlobal('fetch', api.fetch)
   })
 
-  const renderizar = () => render(<Inicio usuario={{ ...ana, emTurno: true }} />)
+  const renderizar = () => render(<Inicio usuario={{ ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }} />)
   const lista = () => screen.getByRole('list', { name: 'Chamados' })
 
   it('mostra os chamados do garçom com o tipo certo', async () => {
@@ -167,7 +167,7 @@ describe('Início', () => {
 
   it('dono não vê chamados, mesas nem produção: só o Estoque', async () => {
     api.estado.chamados = [chamado({ id: 'c1' })]
-    render(<Inicio usuario={{ ...ana, papel: 'DONO', emTurno: true }} />)
+    render(<Inicio usuario={{ ...ana, papel: 'DONO', emTurno: true, restauranteNome: 'Cantina Demo' }} />)
     expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Meta da equipe' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Chamados' })).not.toBeInTheDocument()

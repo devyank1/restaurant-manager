@@ -10,6 +10,7 @@ export type Rota =
   | { nome: 'tempos' }
   | { nome: 'hoje'; estacao: string }
   | { nome: 'metas' }
+  | { nome: 'configuracoes' }
   | { nome: 'meta-pessoa'; id: string }
   | { nome: 'estoque-itens' }
   | { nome: 'estoque-item'; id: string }
@@ -36,6 +37,7 @@ export function lerRota(caminho: string, busca: string): Rota {
   const hoje = /^\/hoje\/([^/]+)$/.exec(caminho)?.[1]
   if (hoje) return { nome: 'hoje', estacao: decodeURIComponent(hoje) }
   if (caminho === '/metas') return { nome: 'metas' }
+  if (caminho === '/configuracoes') return { nome: 'configuracoes' }
   const pessoa = /^\/metas\/garcom\/([^/]+)$/.exec(caminho)?.[1]
   if (pessoa) return { nome: 'meta-pessoa', id: decodeURIComponent(pessoa) }
   const estoque = lerEstoque(caminho)
