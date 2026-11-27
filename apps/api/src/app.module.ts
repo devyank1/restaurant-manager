@@ -18,6 +18,7 @@ import { RodadasModule } from './rodadas/rodadas.module';
 import { SessaoMesaModule } from './sessao-mesa/sessao-mesa.module';
 import { TempoRealModule } from './tempo-real/tempo-real.module';
 
+import { NotificacoesModule } from './notificacoes/notificacoes.module';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validarEnv }),
@@ -37,6 +38,7 @@ import { TempoRealModule } from './tempo-real/tempo-real.module';
     PushModule,
     ProducaoModule,
     ContaModule,
+    NotificacoesModule,
   ],
 })
 export class AppModule {}

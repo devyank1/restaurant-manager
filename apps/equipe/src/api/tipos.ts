@@ -326,3 +326,19 @@ export type ItemRecente = {
   situacao: SituacaoItem
   confirmadaEm: string
 }
+
+// ---------- Sino do gerente ----------
+
+export type TipoNotificacao = 'ESTOQUE_ACABANDO' | 'ESTOQUE_ZERADO' | 'PERDA' | 'META_BATIDA' | 'PEDIDO_CANCELADO'
+
+export type Notificacao = {
+  id: string
+  tipo: TipoNotificacao
+  titulo: string
+  detalhe: string
+  url: string
+  criadoEm: string
+  nova: boolean
+}
+
+export type Notificacoes = { naoVistas: number; itens: Notificacao[] }

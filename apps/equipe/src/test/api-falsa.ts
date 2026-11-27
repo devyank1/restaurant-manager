@@ -8,6 +8,7 @@ import type {
   ChamadoEquipe,
   FilaProducao,
   ItemRodadaEquipe,
+  Notificacao,
   MesaEquipe,
   MesaResumo,
   UsuarioEquipe,
@@ -23,6 +24,7 @@ export function criarApiFalsa() {
   const estado = {
     /** Pessoa logada (cookie válido); null = sem sessão. */
     usuario: null as UsuarioEquipe | null,
+    notificacoes: [] as Notificacao[],
     senhas: { 'ana@demo.com': 'demo1234' } as Record<string, string>,
     chamados: [] as ChamadoEquipe[],
     mesas: [] as MesaResumo[],
@@ -53,6 +55,16 @@ export function criarApiFalsa() {
     if (!estado.usuario) return { status: 401, corpo: { mensagem: 'Faça login' } }
 
     if (caminho === '/api/equipe/eu') return { status: 200, corpo: estado.usuario }
+    if (caminho === '/api/equipe/notificacoes' && metodo === 'GET') {
+      return {
+        status: 200,
+        corpo: { naoVistas: estado.notificacoes.filter((n) => n.nova).length, itens: estado.notificacoes },
+      }
+    }
+    if (caminho === '/api/equipe/notificacoes/vistas' && metodo === 'POST') {
+      estado.notificacoes = estado.notificacoes.map((n) => ({ ...n, nova: false }))
+      return { status: 204 }
+    }
     if (caminho === '/api/equipe/eu/foto' && metodo === 'PUT') {
       estado.usuario = { ...estado.usuario, fotoVersao: Math.abs(estado.usuario.fotoVersao ?? 0) + 1 }
       return { status: 200, corpo: estado.usuario }

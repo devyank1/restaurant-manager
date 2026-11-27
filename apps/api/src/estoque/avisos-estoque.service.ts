@@ -13,7 +13,8 @@ export const NOME_MOTIVO: Record<MotivoPerda, string> = {
   OUTRO: 'Outro',
 };
 
-function mensagem(aviso: AvisoEstoque): MensagemPush {
+/** Título e texto do aviso de estoque (push e sino do gerente). */
+export function mensagem(aviso: AvisoEstoque): MensagemPush {
   if (aviso.tipo === 'PERDA') {
     return {
       titulo: `Perda: ${formatarQuantidade(aviso.quantidade, aviso.unidade)} de ${aviso.nome}`,

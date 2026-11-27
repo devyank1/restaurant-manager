@@ -150,21 +150,23 @@ enum PapelUsuario {
 }
 
 model Usuario {
-  id              String       @id @default(uuid())
-  restauranteId   String
-  restaurante     Restaurante  @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
-  nome            String
-  email           String       @unique
-  senhaHash       String
-  papel           PapelUsuario
-  emTurno         Boolean      @default(false)
-  emTurnoDesde    DateTime?
-  ultimoChamadoEm DateTime?
-  criadoEm        DateTime     @default(now())
+  id                   String       @id @default(uuid())
+  restauranteId        String
+  restaurante          Restaurante  @relation(fields: [restauranteId], references: [id], onDelete: Cascade)
+  nome                 String
+  email                String       @unique
+  senhaHash            String
+  papel                PapelUsuario
+  emTurno              Boolean      @default(false)
+  emTurnoDesde         DateTime?
+  ultimoChamadoEm      DateTime?
+  criadoEm             DateTime     @default(now())
   /// Foto de perfil: JPEG 256×256 já reduzido no navegador (até 200 KB).
-  foto            Bytes?
+  foto                 Bytes?
   /// Sobe a cada troca; vai na URL da foto para o cache do navegador.
-  fotoVersao      Int          @default(0)
+  fotoVersao           Int          @default(0)
+  /// Última vez que o gerente abriu o sino; avisos depois disso são "novos".
+  notificacoesVistasEm DateTime?
 
   inscricoesPush    InscricaoPush[]
   movimentosEstoque MovimentoEstoque[]

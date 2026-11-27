@@ -8,6 +8,7 @@ import { useMaisRecente } from '../tempo-real/useMaisRecente'
 import { aplicarTema, salvarPreferencia } from '../tema/tema'
 import '../estilo/casca.css'
 import Avatar from './Avatar'
+import Sino from './Sino'
 import BarraInferior from './BarraInferior'
 import { IconeLua, IconeSol } from './icones'
 import { tituloDe } from './itens'
@@ -67,6 +68,7 @@ export default function CascaGerente({
             <button type="button" className="botao-icone botao-texto" onClick={() => setPerda(true)}>
               Avisar perda
             </button>
+            <Sino />
             <button
               type="button"
               className="botao-icone"

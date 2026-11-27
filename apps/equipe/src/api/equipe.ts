@@ -7,6 +7,7 @@ import type {
   FormaPagamento,
   MesaEquipe,
   MesaResumo,
+  Notificacoes,
   RodadaEquipe,
   StatusProducao,
   UsuarioEquipe,
@@ -80,6 +81,9 @@ export const eu = () => chamar<UsuarioEquipe>('/api/equipe/eu', undefined, { sem
 export const enviarFoto = (foto: Blob) =>
   chamar<UsuarioEquipe>('/api/equipe/eu/foto', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: foto })
 export const removerFoto = () => chamar<UsuarioEquipe>('/api/equipe/eu/foto', json('DELETE'))
+// Sino do gerente
+export const buscarNotificacoes = () => chamar<Notificacoes>('/api/equipe/notificacoes')
+export const marcarNotificacoesVistas = () => chamar<null>('/api/equipe/notificacoes/vistas', json('POST'))
 export const mudarTurno = (emTurno: boolean) => chamar<UsuarioEquipe>('/api/equipe/turno', json('PATCH', { emTurno }))
 
 // Chamados
