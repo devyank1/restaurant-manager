@@ -12,34 +12,36 @@ export default function MaisPedidos({ itens }: { itens: PainelNegocio['maisPedid
       {itens.length === 0 ? (
         <p className="vazio">Sem dados no período.</p>
       ) : (
-        <table className="tabela-negocio">
-          <caption className="so-leitor">Mais pedidos</caption>
-          <thead>
-            <tr>
-              <th scope="col">Prato</th>
-              <th scope="col" className="num">
-                Pedidos
-              </th>
-              <th scope="col" className="num">
-                Vendas
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {itens.map((p) => (
-              <tr key={p.pratoId}>
-                <th scope="row">
-                  <span className="celula-prato">
-                    <FotoPrato nome={p.nome} posterUrl={p.posterUrl} grupo={p.categoria} />
-                    <span>{p.nome}</span>
-                  </span>
+        <div className="tabela-rolagem">
+          <table className="tabela-negocio">
+            <caption className="so-leitor">Mais pedidos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Prato</th>
+                <th scope="col" className="num">
+                  Pedidos
                 </th>
-                <td className="num">{p.quantidade}</td>
-                <td className="num">{formatarReais(p.vendasCentavos)}</td>
+                <th scope="col" className="num">
+                  Vendas
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {itens.map((p) => (
+                <tr key={p.pratoId}>
+                  <th scope="row">
+                    <span className="celula-prato">
+                      <FotoPrato nome={p.nome} posterUrl={p.posterUrl} grupo={p.categoria} />
+                      <span>{p.nome}</span>
+                    </span>
+                  </th>
+                  <td className="num">{p.quantidade}</td>
+                  <td className="num">{formatarReais(p.vendasCentavos)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="nota">{NOTA_ITENS}</p>
     </section>

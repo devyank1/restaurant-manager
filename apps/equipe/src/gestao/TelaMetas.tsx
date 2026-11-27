@@ -167,7 +167,7 @@ export default function TelaMetas() {
 
   return (
     <main className="tela-estoque">
-      <BarraTitulo titulo="Metas" />
+      <BarraTitulo titulo="Metas" soLeitor />
       <p className="linha-estoque-sub">Abaixo da meta a barra fica neutra; quando bate, fica verde e a equipe comemora.</p>
       {erro && (
         <p className="erro" role="alert">

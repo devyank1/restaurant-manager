@@ -42,7 +42,7 @@ export default function TelaEstoque() {
 
   return (
     <main className="tela-estoque">
-      <BarraTitulo titulo="Estoque" />
+      <BarraTitulo titulo="Estoque" soLeitor />
       {erro && (
         <p className="erro" role="alert">
           {erro}
