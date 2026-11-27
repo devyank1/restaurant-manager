@@ -171,7 +171,7 @@ Tela nova `/configuracoes` (DONO): **Perfil** (foto, nome só leitura), **Aparê
 
 ### 5.9 Suporte
 
-Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem pronta: "Olá! Preciso de ajuda com o Cardápio (Cantina Demo, usuário Carla)." O contato vem de variável de build (`VITE_SUPORTE_*`); sem variável, o botão não aparece. Canal: §9, item 1.
+Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem pronta: "Olá! Preciso de ajuda com o Cardápio (Cantina Demo, usuário Carla)." O contato vem de variável de build (`VITE_SUPORTE_*`); sem variável, o botão não aparece. Canal: WhatsApp (§9).
 
 ## 6. O que fica para o construtor
 
@@ -196,6 +196,6 @@ Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem
 6. Sino.
 7. Suporte.
 
-## 9. Decisões do dono [aberto]
+## 9. Decisões do dono
 
-1. **Contato do suporte**: WhatsApp (número) e/ou e-mail. Vai só na hora do build (`VITE_SUPORTE_*`), não no código.
+Nenhuma em aberto. O contato do suporte é WhatsApp [dono]; o número fica só no `production.env` local (fora do git) e entra no build da imagem web como `VITE_SUPORTE_WHATSAPP` (só dígitos, com DDI). O botão abre `https://wa.me/<número>?text=<mensagem pronta>`.
