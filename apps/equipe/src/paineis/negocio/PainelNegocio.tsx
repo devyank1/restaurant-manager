@@ -1,5 +1,6 @@
 import { formatarReais } from '@cardapio/opcoes'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import { ErroEquipe } from '../../api/equipe'
 import { buscarNegocio, buscarRecentes } from '../../api/paineis'
 import type { ItemRecente, PainelNegocio as Negocio } from '../../api/tipos'
 import { mensagemDe } from '../../estoque/textos'
@@ -40,7 +41,12 @@ export default function PainelNegocio() {
       setNegocio(n)
       setErro('')
     },
-    (e) => setErro(mensagemDe(e)),
+    (e) => {
+      setErro(mensagemDe(e))
+      // Período recusado: não deixa os números do anterior sob o chip novo.
+      // Queda de rede numa atualização ao vivo mantém o que já estava.
+      if (e instanceof ErroEquipe) setNegocio(null)
+    },
   )
   const recarregarRecentes = useMaisRecente(buscarRecentes, setRecentes, () => {})
   useEffect(() => {

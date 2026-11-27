@@ -73,13 +73,20 @@ export function intervaloNegocio(
   let anterior: Intervalo;
 
   if ('de' in sel) {
-    const de = inicioDaData(sel.de);
     const ate = inicioDaData(sel.ate);
-    if (de > ate) {
+    const deEscolhido = inicioDaData(sel.de);
+    if (deEscolhido > ate) {
       throw new ErroPeriodo('A data inicial vem depois da final');
     }
-    if (ate > hoje) throw new ErroPeriodo('Escolha datas até hoje');
-    const dias = Math.round((ate.getTime() - de.getTime()) / DIA_MS) + 1;
+    // De madrugada (00:00–04:59) o dia de serviço ainda é ontem, mas "hoje"
+    // no calendário vale: a data de hoje vira o dia de serviço em andamento.
+    const hojeCalendario = inicioDoDiaDeServico(
+      new Date(agora.getTime() + 5 * 60 * 60 * 1000),
+    );
+    if (ate > hojeCalendario) throw new ErroPeriodo('Escolha datas até hoje');
+    const de = minimo(deEscolhido, hoje);
+    const dias =
+      Math.round((ate.getTime() - deEscolhido.getTime()) / DIA_MS) + 1;
     if (dias > MAX_DIAS) {
       throw new ErroPeriodo(`Escolha no máximo ${MAX_DIAS} dias`);
     }

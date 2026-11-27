@@ -97,7 +97,9 @@ ffmpeg -f lavfi -i "color=c=0xff5a1f:s=512x512" -frames:v 1 -vf "drawtext=text='
 - Imagens montadas no PC e enviadas por SSH (o disco do servidor está quase cheio; nada é compilado lá):
   ```
   docker build -f deploy/Dockerfile --target api -t cardapio-api .
-  docker build -f deploy/Dockerfile --target web -t cardapio-web --build-arg VITE_EQUIPE_URL=https://cardapio-garcom.devyank.com.br \n    --build-arg VITE_SUPORTE_WHATSAPP=$(grep '^VITE_SUPORTE_WHATSAPP=' production.env | cut -d= -f2) .
+  docker build -f deploy/Dockerfile --target web -t cardapio-web \
+    --build-arg VITE_EQUIPE_URL=https://cardapio-garcom.devyank.com.br \
+    --build-arg VITE_SUPORTE_WHATSAPP=$(grep '^VITE_SUPORTE_WHATSAPP=' production.env | cut -d= -f2) .
   docker save cardapio-api cardapio-web | gzip -1 | ssh marnessa@100.105.122.90 "gunzip | docker load"
   ssh marnessa@100.105.122.90 "cd ~/cardapio && docker compose up -d"
   ```

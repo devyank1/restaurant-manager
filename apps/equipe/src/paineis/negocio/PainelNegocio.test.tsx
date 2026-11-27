@@ -75,6 +75,20 @@ describe('Painel do negócio', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Escolha datas até hoje')
   })
 
+  it('período recusado não deixa os números do anterior na tela', async () => {
+    n.numeros = { ...n.numeros, faturamentoCentavos: 15000 }
+    render(<PainelNegocio />)
+    await screen.findByText(reais(15000))
+    api.uma('GET', /\/painel\/negocio\?de=/, () => ({ status: 422, corpo: { mensagem: 'Escolha datas até hoje' } }))
+    await userEvent.click(screen.getByRole('button', { name: 'Personalizado' }))
+    await userEvent.type(screen.getByLabelText('De'), '2026-11-01')
+    await userEvent.type(screen.getByLabelText('Até'), '2026-11-02')
+    await userEvent.click(screen.getByRole('button', { name: 'Ver' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Escolha datas até hoje')
+    expect(screen.queryByText(reais(15000))).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Faturamento' })).not.toBeInTheDocument()
+  })
+
   it('mais pedidos com foto e sem foto', async () => {
     n.maisPedidos = [
       {

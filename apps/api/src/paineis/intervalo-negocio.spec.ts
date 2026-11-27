@@ -104,4 +104,40 @@ describe('intervaloNegocio', () => {
     expect(() => intervaloNegocio(sel, agora)).toThrow(ErroPeriodo);
     expect(() => intervaloNegocio(sel, agora)).toThrow(mensagem);
   });
+
+  describe('de madrugada (01:00 de 28/11, ainda o dia de serviço 27/11)', () => {
+    const madrugada = new Date('2026-11-28T04:00:00Z');
+
+    it('aceita a data de hoje no calendário como "até"', () => {
+      const r = intervaloNegocio(
+        { de: '2026-11-20', ate: '2026-11-28' },
+        madrugada,
+      );
+      expect(r.atual).toEqual({
+        inicio: d('2026-11-20T08:00:00Z'),
+        fim: madrugada,
+      });
+    });
+
+    it('só a data de hoje vira o dia de serviço em andamento', () => {
+      const r = intervaloNegocio(
+        { de: '2026-11-28', ate: '2026-11-28' },
+        madrugada,
+      );
+      expect(r.atual).toEqual({
+        inicio: d('2026-11-27T08:00:00Z'),
+        fim: madrugada,
+      });
+      expect(r.anterior).toEqual({
+        inicio: d('2026-11-26T08:00:00Z'),
+        fim: d('2026-11-27T04:00:00Z'),
+      });
+    });
+
+    it('amanhã continua recusado', () => {
+      expect(() =>
+        intervaloNegocio({ de: '2026-11-20', ate: '2026-11-29' }, madrugada),
+      ).toThrow('Escolha datas até hoje');
+    });
+  });
 });
