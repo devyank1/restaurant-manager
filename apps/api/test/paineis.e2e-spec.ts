@@ -158,12 +158,6 @@ describe('painéis', () => {
       metaEquipe: Progresso[];
       pessoas: Cartao[];
       operacao: {
-        faturamentoCentavos: number;
-        contas: number;
-        ticketMedioCentavos: number | null;
-        porHora: { hora: number; rodadas: number }[];
-        porDiaSemana: { dia: number; mediaRodadas: number }[];
-        maisVendidos: { nome: string; quantidade: number }[];
         estacoes: Medida[];
         chamadosDemorados: {
           quantidade: number;
@@ -621,16 +615,8 @@ describe('painéis', () => {
       ]);
     });
 
-    it('números da operação: faturamento, ticket, por hora e chamados demorados', async () => {
-      await contaFechada(anaId, 4000);
-      await contaFechada(null, 6000);
+    it('operação: chamados demorados', async () => {
       await rodada({ itens: [{ nome: 'Pizza', quantidade: 2 }] });
-      await rodada({
-        itens: [
-          { nome: 'Suco', quantidade: 1 },
-          { nome: 'Pizza', quantidade: 1 },
-        ],
-      });
       const s = await t.prisma.sessaoMesa.findFirstOrThrow({
         where: { status: 'ABERTA' },
       });
@@ -648,37 +634,18 @@ describe('painéis', () => {
       await chamado(minAtras(5), minAtras(4));
       await chamado(minAtras(10), null);
       const o = (await painel()).operacao;
-      expect(o).toMatchObject({
-        faturamentoCentavos: 10000,
-        contas: 2,
-        ticketMedioCentavos: 5000,
-      });
-      expect(o.maisVendidos).toEqual([
-        { nome: 'Pizza', quantidade: 3 },
-        { nome: 'Suco', quantidade: 1 },
-      ]);
-      const hora = Number(
-        new Intl.DateTimeFormat('en-US', {
-          timeZone: 'America/Sao_Paulo',
-          hour: '2-digit',
-          hourCycle: 'h23',
-        }).format(minAtras(1)),
-      );
-      expect(o.porHora).toEqual([{ hora, rodadas: 2 }]);
-      expect(o.porDiaSemana).toHaveLength(7);
       expect(o.chamadosDemorados.quantidade).toBe(1);
       expect(o.chamadosDemorados.mediaRespostaSeg).toBeGreaterThanOrEqual(329);
       expect(o.chamadosDemorados.mediaRespostaSeg).toBeLessThanOrEqual(332);
     });
 
-    it('rodada cancelada some dos mais vendidos e das estações', async () => {
+    it('rodada cancelada some das estações', async () => {
       await rodada({ itens: [{ nome: 'Pizza', quantidade: 1 }] });
       await rodada({
         status: 'CANCELADA',
         itens: [{ nome: 'Picanha', quantidade: 5 }],
       });
       const o = (await painel()).operacao;
-      expect(o.maisVendidos).toEqual([{ nome: 'Pizza', quantidade: 1 }]);
       expect(o.estacoes).toHaveLength(1);
       expect(o.estacoes[0].pedidos).toBe(1);
     });

@@ -260,12 +260,6 @@ export type PainelEquipe = {
   metaEquipe: ProgressoMeta[]
   pessoas: CartaoPessoa[]
   operacao: {
-    faturamentoCentavos: number
-    contas: number
-    ticketMedioCentavos: number | null
-    porHora: { hora: number; rodadas: number }[]
-    porDiaSemana: { dia: number; mediaRodadas: number }[]
-    maisVendidos: { nome: string; quantidade: number }[]
     estacoes: MedidaEstacao[]
     chamadosDemorados: { quantidade: number; mediaRespostaSeg: number | null }
     perdasSemana: { item: string; unidade: Unidade; quantidade: number; motivo: MotivoPerda | null }[]

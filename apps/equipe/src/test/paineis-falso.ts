@@ -56,12 +56,6 @@ export function painelVazio(): PainelEquipe {
     metaEquipe: [],
     pessoas: [],
     operacao: {
-      faturamentoCentavos: 0,
-      contas: 0,
-      ticketMedioCentavos: null,
-      porHora: [],
-      porDiaSemana: [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, mediaRodadas: 0 })),
-      maisVendidos: [],
       estacoes: [],
       chamadosDemorados: { quantidade: 0, mediaRespostaSeg: null },
       perdasSemana: [],

@@ -1,4 +1,3 @@
-import { formatarReais } from '@cardapio/opcoes'
 import { useEffect, useState } from 'react'
 import { buscarPainel } from '../api/paineis'
 import type { PainelEquipe as Painel, PeriodoMeta } from '../api/tipos'
@@ -11,77 +10,10 @@ import '../estilo/estoque.css'
 import '../estilo/paineis.css'
 import { Cartao, MetaEquipe } from './pecas'
 
-const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-
-/** Barras horizontais simples (CSS), proporcionais ao maior valor. */
-function Barras({ rotulo, linhas }: { rotulo: string; linhas: { nome: string; valor: number; texto: string }[] }) {
-  const maior = Math.max(1, ...linhas.map((l) => l.valor))
-  return (
-    <ul className="barras" aria-label={rotulo}>
-      {linhas.map((l) => (
-        <li key={l.nome} className="barras-linha">
-          <span className="barras-nome">{l.nome}</span>
-          <span className="barras-trilho" aria-hidden="true">
-            <span className="barras-cheio" style={{ width: `${(100 * l.valor) / maior}%` }} />
-          </span>
-          <span className="barras-valor">{l.texto}</span>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
 function Operacao({ o }: { o: Painel['operacao'] }) {
   return (
     <section className="bloco-painel" aria-labelledby="t-operacao">
       <h2 id="t-operacao">Operação</h2>
-      <dl className="numeros-grandes">
-        <div>
-          <dt>Faturamento</dt>
-          <dd>{formatarReais(o.faturamentoCentavos)}</dd>
-        </div>
-        <div>
-          <dt>Contas</dt>
-          <dd>{o.contas}</dd>
-        </div>
-        <div>
-          <dt>Ticket médio</dt>
-          <dd>{o.ticketMedioCentavos === null ? '—' : formatarReais(o.ticketMedioCentavos)}</dd>
-        </div>
-      </dl>
-
-      <h3>Movimento por hora</h3>
-      {o.porHora.length === 0 ? (
-        <p className="vazio">Nenhum pedido ainda.</p>
-      ) : (
-        <Barras
-          rotulo="Movimento por hora"
-          linhas={o.porHora.map((h) => ({ nome: `${h.hora}h`, valor: h.rodadas, texto: String(h.rodadas) }))}
-        />
-      )}
-
-      <h3>Movimento por dia da semana</h3>
-      <p className="linha-estoque-sub">Média de pedidos das últimas 4 semanas.</p>
-      <Barras
-        rotulo="Movimento por dia da semana"
-        linhas={o.porDiaSemana.map((d) => ({
-          nome: DIAS[d.dia],
-          valor: d.mediaRodadas,
-          texto: d.mediaRodadas.toLocaleString('pt-BR'),
-        }))}
-      />
-
-      <h3 id="t-mais-pedidos">Mais pedidos</h3>
-      {o.maisVendidos.length === 0 ? (
-        <p className="vazio">Nenhum pedido ainda.</p>
-      ) : (
-        <ol className="lista-numerada" aria-labelledby="t-mais-pedidos">
-          {o.maisVendidos.map((m) => (
-            <li key={m.nome}>{`${m.nome} · ${m.quantidade}`}</li>
-          ))}
-        </ol>
-      )}
-
       <h3>Cozinha e bar</h3>
       {o.estacoes.length === 0 ? (
         <p className="vazio">Nenhum pedido ainda.</p>

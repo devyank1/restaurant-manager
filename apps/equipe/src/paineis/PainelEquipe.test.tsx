@@ -115,17 +115,9 @@ describe('Painel da equipe', () => {
     expect(window.location.pathname).toBe('/tempos')
   })
 
-  it('operação: ticket médio e mais pedidos', async () => {
+  it('operação: cozinha e bar, chamados e perdas', async () => {
     painel.operacao = {
       ...painel.operacao,
-      faturamentoCentavos: 300000,
-      contas: 4,
-      ticketMedioCentavos: 75000,
-      maisVendidos: [
-        { nome: 'Pizza', quantidade: 12 },
-        { nome: 'Suco', quantidade: 5 },
-      ],
-      porHora: [{ hora: 20, rodadas: 7 }],
       estacoes: [
         { estacao: 'Cozinha', pedidos: 9, avaliados: 8, noTempo: 6, noTempoPct: 75, mediaMin: 14, esquecidos: [] },
       ],
@@ -134,11 +126,6 @@ describe('Painel da equipe', () => {
     }
     render(<PainelEquipe atencao={0} />)
     const op = await screen.findByRole('region', { name: 'Operação' })
-    expect(within(op).getByText(reais(75000))).toBeInTheDocument()
-    expect(within(op).getByText(reais(300000))).toBeInTheDocument()
-    const mais = within(op).getByRole('list', { name: 'Mais pedidos' })
-    expect(within(mais).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Pizza · 12', 'Suco · 5'])
-    expect(within(op).getByText('20h')).toBeInTheDocument()
     expect(within(op).getByText(/75% no tempo/)).toBeInTheDocument()
     expect(within(op).getByText(/2 chamados demoraram/)).toBeInTheDocument()
     expect(within(op).getByText(/Tomate/)).toHaveTextContent('Tomate · 1,5 kg · Validade')

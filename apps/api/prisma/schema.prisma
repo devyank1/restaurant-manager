@@ -206,6 +206,7 @@ model SessaoMesa {
   chamados      Chamado[]
 
   @@index([mesaId, status])
+  @@index([restauranteId, fechadaEm])
 }
 
 model DispositivoSessao {
@@ -257,6 +258,8 @@ model Rodada {
   garcomId        String?
 
   itens ItemRodada[]
+
+  @@index([restauranteId, confirmadaEm])
 }
 
 model ItemRodada {
