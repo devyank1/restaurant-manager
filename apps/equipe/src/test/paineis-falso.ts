@@ -43,6 +43,7 @@ export function meuPainel(
     eu: {
       id: 'u-ana',
       nome: 'Ana',
+      fotoVersao: null,
       emTurno: true,
       emTurnoDesde: null,
       avisos: [],

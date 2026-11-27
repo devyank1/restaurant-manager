@@ -9,6 +9,8 @@ export type UsuarioEquipe = {
   papel: Papel
   emTurno: boolean
   restauranteNome: string
+  /** Versão da foto de perfil; null sem foto. */
+  fotoVersao: number | null
 }
 
 export type ChamadoEquipe = {
@@ -237,6 +239,7 @@ export type ProgressoMeta = {
 export type CartaoPessoa = {
   id: string
   nome: string
+  fotoVersao: number | null
   emTurno: boolean
   emTurnoDesde: string | null
   avisos: string[]

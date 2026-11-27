@@ -76,6 +76,10 @@ export const login = (email: string, senha: string) =>
 export const logout = () => chamar<null>('/api/equipe/logout', json('POST'), { semRedirecionar: true })
 /** Quem está logado; sem sessão lança ErroNaoAutenticado sem redirecionar. */
 export const eu = () => chamar<UsuarioEquipe>('/api/equipe/eu', undefined, { semRedirecionar: true })
+/** Foto de perfil já reduzida (JPEG 256×256). */
+export const enviarFoto = (foto: Blob) =>
+  chamar<UsuarioEquipe>('/api/equipe/eu/foto', { method: 'PUT', headers: { 'Content-Type': 'image/jpeg' }, body: foto })
+export const removerFoto = () => chamar<UsuarioEquipe>('/api/equipe/eu/foto', json('DELETE'))
 export const mudarTurno = (emTurno: boolean) => chamar<UsuarioEquipe>('/api/equipe/turno', json('PATCH', { emTurno }))
 
 // Chamados

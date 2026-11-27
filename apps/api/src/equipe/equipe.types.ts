@@ -7,6 +7,8 @@ export type UsuarioEquipe = {
   papel: PapelUsuario;
   emTurno: boolean;
   restauranteNome: string;
+  /** Versão da foto de perfil; null sem foto. */
+  fotoVersao: number | null;
 };
 
 /** O que viaja no JWT e fica em `req.usuario`. */

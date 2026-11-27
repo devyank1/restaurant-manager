@@ -5,6 +5,7 @@ import { Env } from '../config/env';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { EquipeGuard } from './equipe.guard';
+import { FotoController } from './foto.controller';
 
 @Module({
   imports: [
@@ -16,7 +17,7 @@ import { EquipeGuard } from './equipe.guard';
       }),
     }),
   ],
-  controllers: [AuthController],
+  controllers: [AuthController, FotoController],
   providers: [AuthService, EquipeGuard],
   exports: [AuthService, EquipeGuard],
 })

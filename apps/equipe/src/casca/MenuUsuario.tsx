@@ -25,7 +25,7 @@ export default function MenuUsuario({ usuario, onSair }: { usuario: UsuarioEquip
         aria-expanded={aberto}
         onClick={() => setAberto((a) => !a)}
       >
-        <Avatar id={usuario.id} nome={usuario.nome} />
+        <Avatar id={usuario.id} nome={usuario.nome} fotoVersao={usuario.fotoVersao} />
         <span className="menu-usuario-quem">
           <strong>{usuario.nome}</strong>
           <span>Gerente</span>

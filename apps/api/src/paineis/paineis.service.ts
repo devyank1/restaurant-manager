@@ -220,6 +220,7 @@ export class PaineisService {
         return {
           id: u.id,
           nome: u.nome,
+          fotoVersao: u.fotoVersao > 0 ? u.fotoVersao : null,
           emTurno: u.emTurno,
           emTurnoDesde: u.emTurnoDesde?.toISOString() ?? null,
           avisos: avisosDeCuidado(

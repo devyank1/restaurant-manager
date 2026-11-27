@@ -16,8 +16,8 @@ import type {
 type Resposta = { status: number; corpo?: unknown }
 type Rota = (corpo: unknown, caminho: string) => Resposta | undefined | Promise<Resposta>
 
-export const ana: UsuarioEquipe = { id: 'u-ana', nome: 'Ana', papel: 'GARCOM', emTurno: false, restauranteNome: 'Cantina Demo' }
-export const dani: UsuarioEquipe = { id: 'u-dani', nome: 'Dani', papel: 'COZINHA', emTurno: false, restauranteNome: 'Cantina Demo' }
+export const ana: UsuarioEquipe = { id: 'u-ana', nome: 'Ana', papel: 'GARCOM', emTurno: false, restauranteNome: 'Cantina Demo', fotoVersao: null }
+export const dani: UsuarioEquipe = { id: 'u-dani', nome: 'Dani', papel: 'COZINHA', emTurno: false, restauranteNome: 'Cantina Demo', fotoVersao: null }
 
 export function criarApiFalsa() {
   const estado = {
@@ -53,6 +53,14 @@ export function criarApiFalsa() {
     if (!estado.usuario) return { status: 401, corpo: { mensagem: 'Faça login' } }
 
     if (caminho === '/api/equipe/eu') return { status: 200, corpo: estado.usuario }
+    if (caminho === '/api/equipe/eu/foto' && metodo === 'PUT') {
+      estado.usuario = { ...estado.usuario, fotoVersao: Math.abs(estado.usuario.fotoVersao ?? 0) + 1 }
+      return { status: 200, corpo: estado.usuario }
+    }
+    if (caminho === '/api/equipe/eu/foto' && metodo === 'DELETE') {
+      estado.usuario = { ...estado.usuario, fotoVersao: null }
+      return { status: 200, corpo: estado.usuario }
+    }
     if (caminho === '/api/equipe/turno' && metodo === 'PATCH') {
       estado.usuario = { ...estado.usuario, emTurno: (corpo as { emTurno: boolean }).emTurno }
       return { status: 200, corpo: estado.usuario }
@@ -207,7 +215,8 @@ export function criarApiFalsa() {
   const fetch = vi.fn<typeof globalThis.fetch>(async (entrada, init) => {
     const caminho = String(entrada)
     const metodo = init?.method ?? 'GET'
-    const corpo: unknown = init?.body ? JSON.parse(String(init.body)) : undefined
+    // Corpo binário (foto) não é JSON: chega como está.
+    const corpo: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : init?.body
     const desvio = desvios.find((d) => d.metodo === metodo && d.padrao.test(caminho))
     if (desvio) desvios.splice(desvios.indexOf(desvio), 1)
     const resposta = (await desvio?.rota(corpo, caminho)) ?? padrao(metodo, caminho, corpo)

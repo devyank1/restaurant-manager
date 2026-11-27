@@ -77,7 +77,7 @@ export default function CascaGerente({
               {tema === 'claro' ? <IconeLua /> : <IconeSol />}
             </button>
             <span className="casca-avatar">
-              <Avatar id={usuario.id} nome={usuario.nome} />
+              <Avatar id={usuario.id} nome={usuario.nome} fotoVersao={usuario.fotoVersao} />
             </span>
           </div>
         </header>

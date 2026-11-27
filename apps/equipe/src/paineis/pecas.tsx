@@ -46,7 +46,7 @@ export function Cartao({ p }: { p: CartaoPessoa }) {
         </p>
       ))}
       <h3 className="cartao-pessoa-nome">
-        <Avatar id={p.id} nome={p.nome} tamanho={32} />
+        <Avatar id={p.id} nome={p.nome} fotoVersao={p.fotoVersao} tamanho={32} />
         {p.nome}
       </h3>
       <p className="cartao-pessoa-turno">

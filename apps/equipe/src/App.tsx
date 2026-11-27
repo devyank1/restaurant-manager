@@ -5,6 +5,7 @@ import TelaEstoqueRotas from './estoque/TelaEstoqueRotas'
 import TelaMetaPessoa from './gestao/TelaMetaPessoa'
 import TelaMetas from './gestao/TelaMetas'
 import TelaTempos from './gestao/TelaTempos'
+import TelaConfiguracoes from './configuracoes/TelaConfiguracoes'
 import Inicio from './inicio/Inicio'
 import Topo from './inicio/Topo'
 import Login from './login/Login'
@@ -60,7 +61,7 @@ export default function App() {
     return (
       <>
         <CascaGerente usuario={usuario} rota={rota} onSair={sair}>
-          <TelasGerente rota={rota} usuario={usuario} />
+          <TelasGerente rota={rota} usuario={usuario} onMudou={setUsuario} onSair={sair} />
         </CascaGerente>
         <Comemoracao />
       </>
@@ -96,7 +97,17 @@ export default function App() {
 }
 
 /** Telas do gerente: ele não cuida do salão nem da produção. */
-function TelasGerente({ rota, usuario }: { rota: Rota; usuario: UsuarioEquipe }) {
+function TelasGerente({
+  rota,
+  usuario,
+  onMudou,
+  onSair,
+}: {
+  rota: Rota
+  usuario: UsuarioEquipe
+  onMudou: (u: UsuarioEquipe) => void
+  onSair: () => void
+}) {
   if (rota.nome.startsWith('estoque')) return <TelaEstoqueRotas rota={rota} />
   switch (rota.nome) {
     case 'tempos':
@@ -106,11 +117,7 @@ function TelasGerente({ rota, usuario }: { rota: Rota; usuario: UsuarioEquipe })
     case 'meta-pessoa':
       return <TelaMetaPessoa key={rota.id} id={rota.id} />
     case 'configuracoes':
-      return (
-        <main className="tela-configuracoes">
-          <p className="vazio">Em breve.</p>
-        </main>
-      )
+      return <TelaConfiguracoes usuario={usuario} onMudou={onMudou} onSair={onSair} />
     default:
       return <Inicio usuario={usuario} />
   }

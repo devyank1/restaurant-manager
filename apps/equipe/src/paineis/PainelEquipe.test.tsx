@@ -22,6 +22,7 @@ const meta = (m: Partial<ProgressoMeta> = {}): ProgressoMeta => ({
 const pessoa = (p: Partial<CartaoPessoa> = {}): CartaoPessoa => ({
   id: 'u-ana',
   nome: 'Ana',
+  fotoVersao: null,
   emTurno: true,
   emTurnoDesde: '2026-11-11T21:00:00.000Z',
   avisos: [],
@@ -75,6 +76,13 @@ describe('Painel da equipe', () => {
     expect(within(cartoes[1]).getByText(/^Fora do turno/)).toBeInTheDocument()
     expect(cartoes[0].querySelector('.avatar')).toHaveTextContent('B')
     expect(equipe.innerHTML).not.toMatch(/perigo/)
+  })
+
+  it('cartão com foto mostra a foto da pessoa', async () => {
+    painel.pessoas = [pessoa({ fotoVersao: 3 })]
+    render(<PainelEquipe />)
+    const ana = await screen.findByRole('article', { name: 'Ana' })
+    expect(ana.querySelector('img.avatar')).toHaveAttribute('src', '/api/equipe/usuarios/u-ana/foto?v=3')
   })
 
   it('cartão sem meta mostra Sem meta definida', async () => {

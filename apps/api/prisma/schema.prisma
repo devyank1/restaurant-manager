@@ -161,6 +161,10 @@ model Usuario {
   emTurnoDesde    DateTime?
   ultimoChamadoEm DateTime?
   criadoEm        DateTime     @default(now())
+  /// Foto de perfil: JPEG 256×256 já reduzido no navegador (até 200 KB).
+  foto            Bytes?
+  /// Sobe a cada troca; vai na URL da foto para o cache do navegador.
+  fotoVersao      Int          @default(0)
 
   inscricoesPush    InscricaoPush[]
   movimentosEstoque MovimentoEstoque[]

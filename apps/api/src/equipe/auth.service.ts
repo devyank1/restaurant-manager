@@ -105,10 +105,12 @@ export class AuthService {
   }
 }
 
-const COM_RESTAURANTE = { restaurante: { select: { nome: true } } } as const;
+export const COM_RESTAURANTE = {
+  restaurante: { select: { nome: true } },
+} as const;
 
-function paraUsuarioEquipe(
-  usuario: Usuario & { restaurante: { nome: string } },
+export function paraUsuarioEquipe(
+  usuario: Omit<Usuario, 'foto'> & { restaurante: { nome: string } },
 ): UsuarioEquipe {
   return {
     id: usuario.id,
@@ -116,5 +118,6 @@ function paraUsuarioEquipe(
     papel: usuario.papel,
     emTurno: usuario.emTurno,
     restauranteNome: usuario.restaurante.nome,
+    fotoVersao: usuario.fotoVersao > 0 ? usuario.fotoVersao : null,
   };
 }

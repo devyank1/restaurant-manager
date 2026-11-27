@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { buscarChamados, buscarMesas } from '../api/equipe'
 import type { ChamadoEquipe, MesaResumo, UsuarioEquipe } from '../api/tipos'
 import { lerEtiqueta, suportaNfc } from '../nfc/lerEtiqueta'
-import { ativarNotificacoes, estadoNotificacoes, type EstadoPush } from '../push/ativarNotificacoes'
 import MeuDia from '../paineis/MeuDia'
 import PainelNegocio from '../paineis/negocio/PainelNegocio'
 import PainelEquipe from '../paineis/PainelEquipe'
 import { navegar } from '../rotas'
 import { useEquipeAoVivo } from '../tempo-real/useEquipeAoVivo'
 import { useMaisRecente } from '../tempo-real/useMaisRecente'
+import AtivarPush from './AtivarPush'
 import ListaChamados from './ListaChamados'
 
 export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
@@ -16,8 +16,6 @@ export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
   const [mesas, setMesas] = useState<MesaResumo[]>([])
   const [lendo, setLendo] = useState(false)
   const [erroNfc, setErroNfc] = useState('')
-  const [push, setPush] = useState<EstadoPush>(estadoNotificacoes)
-  const [avisoPush, setAvisoPush] = useState('')
 
   // O dono não cuida do salão: não vê chamados nem mesas.
   const dono = usuario.papel === 'DONO'
@@ -31,22 +29,6 @@ export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
   }, [recarregarChamados, recarregarMesas])
 
   useEquipeAoVivo({ chamados: recarregarChamados, mesas: recarregarMesas })
-
-  // Permissão já dada: reenvia a inscrição (celular trocado, cookie novo, chave nova).
-  useEffect(() => {
-    if (estadoNotificacoes() === 'ativado') ativarNotificacoes().catch(() => undefined)
-  }, [])
-
-  const ligarPush = async () => {
-    setAvisoPush('')
-    try {
-      const resultado = await ativarNotificacoes()
-      if (resultado === 'sem-chave') setAvisoPush('Notificações desligadas no servidor (falta configurar VAPID).')
-      setPush(estadoNotificacoes())
-    } catch {
-      setAvisoPush('Não consegui ativar as notificações. Tente de novo.')
-    }
-  }
 
   const minhas = mesas.filter((m) => m.aberta && m.garcomNome === usuario.nome)
 
@@ -69,20 +51,7 @@ export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
         <p className="faixa-aviso faixa-aviso--alerta">Você está fora do turno: não recebe chamados novos.</p>
       )}
 
-      {push === 'pendente' && (
-        <button type="button" className="botao botao--primario faixa-push" onClick={ligarPush}>
-          Ativar notificações
-        </button>
-      )}
-      {push === 'negado' && (
-        <p className="faixa-aviso faixa-aviso--perigo">Notificações bloqueadas no navegador</p>
-      )}
-      {push === 'sem-suporte' && (
-        <p className="faixa-aviso faixa-aviso--info">
-          Notificações indisponíveis neste navegador: abra pelo endereço HTTPS e, no iPhone, adicione à Tela de Início.
-        </p>
-      )}
-      {avisoPush && <p className="faixa-aviso faixa-aviso--perigo">{avisoPush}</p>}
+      <AtivarPush />
 
       {dono && (
         <>
