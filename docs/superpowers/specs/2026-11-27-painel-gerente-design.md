@@ -14,7 +14,7 @@ O app do gerente (`cardapio-gerente.devyank.com.br`, perfil `DONO`) vai ser **um
 Pedidos explícitos [dono]:
 - Gráficos de **pizza (rosca)** e **linha**, e botões/estrutura aproveitados da referência.
 - **Mais pedidos com imagem**: a foto é um quadro do vídeo do prato.
-- **Números do negócio**: número de clientes, total de pedidos e valor médio, por **dia, semana, mês, 3 meses ou personalizado** ("às vezes tem feriado e a pessoa quer ver como foi").
+- **Números do negócio**: total de mesas atendidas (no lugar de "número de clientes" — ver §2.1), total de pedidos e valor médio, por **dia, semana, mês, 3 meses ou personalizado** ("às vezes tem feriado e a pessoa quer ver como foi").
 - **Avatar com foto e nome** de quem está logado, "pra mostrar que seria realmente um painel".
 - Botão de **configurações**, **modo claro e escuro**, **falar com suporte** (o dev), **sino de notificações**.
 - Abrangência **B** [dono]: o app do gerente **inteiro** ganha o visual novo (menu lateral no PC, barra embaixo no celular; Painel, Estoque, Metas, Tempos e Configurações no mesmo estilo), não só o Início.
@@ -40,6 +40,12 @@ Pedidos explícitos [dono]:
 - **Nada de ranking de garçom por venda.** Vale a regra da 4B [dono, spec 4B §1]: o painel não compara pessoas por número. Os cartões da equipe seguem como estão (metas próprias, sem ordem por valor).
 - Não deixar o celular pior: tudo que existe hoje no celular continua acessível em até dois toques.
 - Não esconder dado atrás de gráfico: todo gráfico tem o mesmo dado legível em texto para leitor de tela e no toque/foco.
+
+### 2.1 Couvert e número de clientes [dono]
+
+- O primeiro restaurante não cobra couvert: a opção foi **desligada** no servidor (`couvertHabilitado = false`); o código continua, para quem precisar.
+- Sem couvert, o garçom nunca informa "quantas pessoas". O dono não quer esse passo a mais, então o painel **não mostra número de clientes**: mostra **mesas atendidas** (contas fechadas), que é exato.
+- Não existe valor "por pessoa" em lugar nenhum do painel.
 
 ## 3. Restrições
 
@@ -99,11 +105,11 @@ Ordem, de cima para baixo (no PC em grade de 12 colunas; no celular uma coluna) 
 
 1. **Barra de período**: chips `Hoje · Semana · Mês · 3 meses · Personalizado`. Personalizado abre dois campos de data (de/até, dias de serviço, inclusive). Limite: 366 dias; "até" não pode passar de hoje; "de" ≤ "até". A escolha fica na URL (`/?periodo=MES` ou `/?de=2026-11-01&ate=2026-11-02`) para sobreviver ao recarregar e poder ser copiada [nossa decisão].
    - Hoje = dia de serviço atual. Semana = desde segunda 05:00. Mês = desde dia 1 às 05:00. 3 meses = os últimos 90 dias de serviço até hoje [nossa decisão: rótulos "Semana", "Mês" querem dizer "esta semana", "este mês"].
-2. **Cartões de números** (4 no PC, 2×2 no celular): **Faturamento**, **Clientes**, **Pedidos**, **Ticket médio**. Cada um com a variação vs. o período anterior ("+12% vs. semana passada", verde/vermelho com seta e texto — não só cor).
+2. **Cartões de números** (4 no PC, 2×2 no celular): **Faturamento**, **Mesas atendidas**, **Pedidos**, **Ticket médio**. Cada um com a variação vs. o período anterior ("+12% vs. semana passada", verde/vermelho com seta e texto — não só cor).
    - Faturamento = soma de `totalCentavos` das contas fechadas no período (como hoje).
    - Pedidos = rodadas confirmadas no período (cada envio de uma mesa). "Total de pedidos" [dono].
-   - Ticket médio = faturamento ÷ contas fechadas (como hoje). "Média do valor dos pedidos" [dono] — ver §9, item 2.
-   - Clientes = ver §9, item 1.
+   - Ticket médio = faturamento ÷ contas fechadas (como hoje), ou seja, gasto médio por mesa. "Média do valor dos pedidos" [dono].
+   - Mesas atendidas = contas fechadas no período [dono].
    - **Duas medidas de dinheiro, sem misturar** [nossa decisão]: *faturamento* = contas fechadas (`SessaoMesa.totalCentavos`, inclui 10% e couvert, datado por `fechadaEm`) — usado no cartão, no gráfico de linha e na rosca "Por pagamento". *Vendas em itens* = `ItemRodada` (qtd × preço, sem 10% nem couvert, datado por `Rodada.confirmadaEm`, inclui contas ainda abertas) — usado em "Mais pedidos" e na rosca "Por categoria", com o rótulo "Vendas em itens (sem 10% e couvert)". O centro da rosca mostra o total da medida dela: "R$ x · N contas" (pagamento) ou "R$ x · N itens" (categoria).
    - Período anterior = o mesmo intervalo deslocado para trás (ontem; semana passada; mês passado; os 90 dias antes; no personalizado, os N dias imediatamente antes), **cortado no mesmo ponto já decorrido** quando o período atual ainda está em andamento (ex.: "este mês até dia 27, 21h" compara com "mês passado até dia 27, 21h") [nossa decisão]. Sem dado no anterior → mostra "—" em vez de "+∞%".
 3. **Mesas agora**: "7/12 mesas ocupadas" (ao vivo, independe do período) — equivale ao "Available tables" da referência [nossa decisão].
@@ -119,7 +125,7 @@ Tudo recarrega com o `painel-mudou` do socket, como hoje.
 
 ### 5.3 API nova / alterada
 
-- `GET /equipe/painel/negocio?periodo=DIA|SEMANA|MES|TRIMESTRE` ou `?de=AAAA-MM-DD&ate=AAAA-MM-DD` (só DONO). Devolve: `intervalo {inicio, fim}`, `anterior {inicio, fim}`, `numeros {faturamento, clientes, pedidos, contas, ticketMedio}` e o mesmo para o anterior, `serie [{inicio, faturamentoCentavos}]` com `granularidade: HORA|DIA|SEMANA`, `maisPedidos [{pratoId, nome, posterUrl, quantidade, faturamentoCentavos}]`, `porCategoria [{categoria, faturamentoCentavos, itens}]`, `porPagamento [{forma, faturamentoCentavos, contas}]`, `porHora`, `porDiaSemana`. 422 para datas inválidas, invertidas, no futuro ou intervalo > 366 dias.
+- `GET /equipe/painel/negocio?periodo=DIA|SEMANA|MES|TRIMESTRE` ou `?de=AAAA-MM-DD&ate=AAAA-MM-DD` (só DONO). Devolve: `intervalo {inicio, fim}`, `anterior {inicio, fim}`, `numeros {faturamento, mesasAtendidas, pedidos, ticketMedio}` e o mesmo para o anterior, `serie [{inicio, faturamentoCentavos}]` com `granularidade: HORA|DIA|SEMANA`, `maisPedidos [{pratoId, nome, posterUrl, quantidade, faturamentoCentavos}]`, `porCategoria [{categoria, faturamentoCentavos, itens}]`, `porPagamento [{forma, faturamentoCentavos, contas}]`, `porHora`, `porDiaSemana`. 422 para datas inválidas, invertidas, no futuro ou intervalo > 366 dias.
 - `GET /equipe/painel/recentes` (DONO): últimos 8 itens confirmados com situação.
 - `GET /equipe/painel` continua (metas, pessoas, estações, chamados, perdas), sem os blocos que migraram para `negocio`.
 - Mesas ocupadas: reaproveita `GET /equipe/mesas` (já existe) ou um contador no `negocio` — escolha do construtor.
@@ -165,7 +171,7 @@ Tela nova `/configuracoes` (DONO): **Perfil** (foto, nome só leitura), **Aparê
 
 ### 5.9 Suporte
 
-Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem pronta: "Olá! Preciso de ajuda com o Cardápio (Cantina Demo, usuário Carla)." O contato vem de variável de build (`VITE_SUPORTE_*`); sem variável, o botão não aparece. Canal: §9, item 3.
+Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem pronta: "Olá! Preciso de ajuda com o Cardápio (Cantina Demo, usuário Carla)." O contato vem de variável de build (`VITE_SUPORTE_*`); sem variável, o botão não aparece. Canal: §9, item 1.
 
 ## 6. O que fica para o construtor
 
@@ -192,6 +198,4 @@ Botão "Falar com suporte" no menu. Abre o canal do dev em nova aba com mensagem
 
 ## 9. Decisões do dono [aberto]
 
-1. **Número de clientes.** Hoje "pessoas" só é informado quando a conta tem couvert, então quase nunca existe. Opções: (a) pedir "quantas pessoas?" ao garçom em **todo** fechamento de conta (dado confiável, um passo a mais para o garçom); (b) contar os **celulares** que entraram na mesa pelo QR (automático, mas mesa onde só um pede conta como 1); (c) usar (a) quando informado e (b) quando não. Recomendação: (c).
-2. **"Média do valor dos pedidos"**: por **conta** (ticket médio, quanto cada mesa gastou) ou por **cliente** (gasto por pessoa)? Recomendação: mostrar por conta no cartão e por cliente como linha de apoio.
-3. **Contato do suporte**: WhatsApp (número) e/ou e-mail.
+1. **Contato do suporte**: WhatsApp (número) e/ou e-mail. Vai só na hora do build (`VITE_SUPORTE_*`), não no código.
