@@ -39,10 +39,7 @@ describe('intervaloNegocio', () => {
   });
 
   it('MES em 31/03: o mês passado é fevereiro inteiro, sem cair em março', () => {
-    const r = intervaloNegocio(
-      { periodo: 'MES' },
-      d('2026-03-31T15:00:00Z'),
-    );
+    const r = intervaloNegocio({ periodo: 'MES' }, d('2026-03-31T15:00:00Z'));
     expect(r.anterior).toEqual({
       inicio: d('2026-02-01T08:00:00Z'),
       fim: d('2026-03-01T08:00:00Z'),
@@ -50,10 +47,7 @@ describe('intervaloNegocio', () => {
   });
 
   it('MES às 03:00 do dia 1 ainda é o mês anterior (dia de serviço)', () => {
-    const r = intervaloNegocio(
-      { periodo: 'MES' },
-      d('2026-12-01T06:00:00Z'),
-    );
+    const r = intervaloNegocio({ periodo: 'MES' }, d('2026-12-01T06:00:00Z'));
     expect(r.atual.inicio).toEqual(d('2026-11-01T08:00:00Z'));
   });
 
@@ -100,7 +94,10 @@ describe('intervaloNegocio', () => {
   it.each([
     [{ de: '2026-02-30', ate: '2026-03-01' }, 'Data inválida'],
     [{ de: '01/11/2026', ate: '2026-11-02' }, 'Data inválida'],
-    [{ de: '2026-11-10', ate: '2026-11-09' }, 'A data inicial vem depois da final'],
+    [
+      { de: '2026-11-10', ate: '2026-11-09' },
+      'A data inicial vem depois da final',
+    ],
     [{ de: '2026-11-20', ate: '2026-11-27' }, 'Escolha datas até hoje'],
     [{ de: '2025-01-01', ate: '2026-01-05' }, 'Escolha no máximo 366 dias'],
   ])('%o → %s', (sel, mensagem) => {

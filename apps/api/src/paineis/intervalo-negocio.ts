@@ -5,8 +5,7 @@ import {
 
 export type PeriodoNegocio = 'DIA' | 'SEMANA' | 'MES' | 'TRIMESTRE';
 export type SelecaoPeriodo =
-  | { periodo: PeriodoNegocio }
-  | { de: string; ate: string };
+  { periodo: PeriodoNegocio } | { de: string; ate: string };
 export type Granularidade = 'HORA' | 'DIA' | 'SEMANA';
 export type Intervalo = { inicio: Date; fim: Date };
 
