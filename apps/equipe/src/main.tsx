@@ -4,6 +4,10 @@ import '@fontsource-variable/inter'
 import './index.css'
 import App from './App.tsx'
 import { navegar } from './rotas'
+import { aplicarTema, lerUltimoPapel } from './tema/tema'
+
+// Antes da primeira pintura: tema do último login neste aparelho.
+aplicarTema(lerUltimoPapel())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
