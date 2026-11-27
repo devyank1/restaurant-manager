@@ -254,3 +254,9 @@
   margin: 0;
   font-size: var(--t-lg);
 }
+
+.cartao-pessoa-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

@@ -277,3 +277,49 @@ export type PainelEstacao = {
 
 /** Dados do socket `meta-batida`. */
 export type MetaBatida = { tipo: TipoMeta; periodo: PeriodoMeta; alvo: number }
+
+// ---------- Painel do negócio (gerente) ----------
+
+export type NumerosNegocio = {
+  faturamentoCentavos: number
+  mesasAtendidas: number
+  pedidos: number
+  ticketMedioCentavos: number | null
+}
+
+export type Granularidade = 'HORA' | 'DIA' | 'SEMANA'
+
+export type PainelNegocio = {
+  intervalo: { inicio: string; fim: string }
+  anterior: { inicio: string; fim: string }
+  granularidade: Granularidade
+  numeros: NumerosNegocio
+  numerosAnterior: NumerosNegocio
+  mesasAgora: { ocupadas: number; total: number }
+  serie: { inicio: string; faturamentoCentavos: number }[]
+  maisPedidos: {
+    pratoId: string
+    nome: string
+    posterUrl: string | null
+    categoria: string
+    quantidade: number
+    vendasCentavos: number
+  }[]
+  porCategoria: { categoria: string; vendasCentavos: number; itens: number }[]
+  porPagamento: { forma: FormaPagamento; faturamentoCentavos: number; contas: number }[]
+  porHora: { hora: number; rodadas: number }[]
+  porDiaSemana: { dia: number; mediaRodadas: number }[]
+}
+
+export type SituacaoItem = 'NA_FILA' | 'EM_PREPARO' | 'PRONTO' | 'ENTREGUE' | 'CANCELADO'
+
+export type ItemRecente = {
+  id: string
+  nome: string
+  posterUrl: string | null
+  mesa: number
+  quantidade: number
+  precoUnitarioCentavos: number
+  situacao: SituacaoItem
+  confirmadaEm: string
+}

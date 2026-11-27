@@ -3,7 +3,6 @@ import { buscarPainel } from '../api/paineis'
 import type { PainelEquipe as Painel, PeriodoMeta } from '../api/tipos'
 import { mensagemDe, NOME_MOTIVO } from '../estoque/textos'
 import { formatarQuantidade } from '../estoque/unidades'
-import { navegar } from '../rotas'
 import { useEquipeAoVivo } from '../tempo-real/useEquipeAoVivo'
 import { useMaisRecente } from '../tempo-real/useMaisRecente'
 import '../estilo/estoque.css'
@@ -55,8 +54,8 @@ function Operacao({ o }: { o: Painel['operacao'] }) {
   )
 }
 
-/** Início do dono: meta da equipe, atalhos, cartões por pessoa e operação [spec §4.3]. */
-export default function PainelEquipe({ atencao }: { atencao: number }) {
+/** Equipe do dono: meta da equipe, cartões por pessoa e operação [spec §4.3]. */
+export default function PainelEquipe() {
   const [periodo, setPeriodo] = useState<PeriodoMeta>('DIA')
   const [painel, setPainel] = useState<Painel | null>(null)
   const [erro, setErro] = useState('')
@@ -83,18 +82,6 @@ export default function PainelEquipe({ atencao }: { atencao: number }) {
       )}
       {painel === null && !erro && <p className="carregando">Carregando…</p>}
       {painel && <MetaEquipe metas={painel.metaEquipe} dono />}
-
-      <nav className="atalhos" aria-label="Atalhos">
-        <button type="button" className="botao botao--primario" onClick={() => navegar('/estoque')}>
-          {atencao > 0 ? `Estoque · ${atencao} acabando` : 'Estoque'}
-        </button>
-        <button type="button" className="botao botao--secundario" onClick={() => navegar('/metas')}>
-          Metas
-        </button>
-        <button type="button" className="botao botao--secundario" onClick={() => navegar('/tempos')}>
-          Tempo de preparo
-        </button>
-      </nav>
 
       {painel && (
         <>

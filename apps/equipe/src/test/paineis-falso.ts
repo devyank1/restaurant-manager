@@ -1,11 +1,13 @@
 // Parte de painéis, metas e tempos da API falsa (etapa 4B).
 import type {
+  ItemRecente,
   MedidaEstacao,
   MetaPessoa,
   MetasConfig,
   PainelEquipe,
   PainelEstacao,
   PainelGarcom,
+  PainelNegocio,
   TemposCardapio,
 } from '../api/tipos'
 
@@ -18,6 +20,8 @@ export type PaineisFalso = {
   equipe: PainelEquipe
   eu: PainelGarcom | null
   estacoes: Record<string, PainelEstacao>
+  negocio: PainelNegocio
+  recentes: ItemRecente[]
 }
 
 export const medidaVazia = (estacao: string): MedidaEstacao => ({
@@ -63,6 +67,26 @@ export function painelVazio(): PainelEquipe {
   }
 }
 
+const numerosZerados = () => ({ faturamentoCentavos: 0, mesasAtendidas: 0, pedidos: 0, ticketMedioCentavos: null })
+
+/** Hoje sem nenhuma venda (série de 3 horas zeradas). */
+export function negocioVazio(): PainelNegocio {
+  return {
+    intervalo: { inicio: '2026-11-26T08:00:00.000Z', fim: '2026-11-26T11:00:00.000Z' },
+    anterior: { inicio: '2026-11-25T08:00:00.000Z', fim: '2026-11-25T11:00:00.000Z' },
+    granularidade: 'HORA',
+    numeros: numerosZerados(),
+    numerosAnterior: numerosZerados(),
+    mesasAgora: { ocupadas: 0, total: 12 },
+    serie: [8, 9, 10].map((h) => ({ inicio: `2026-11-26T${String(h).padStart(2, '0')}:00:00.000Z`, faturamentoCentavos: 0 })),
+    maisPedidos: [],
+    porCategoria: [],
+    porPagamento: [],
+    porHora: [],
+    porDiaSemana: [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, mediaRodadas: 0 })),
+  }
+}
+
 export function paineisVazio(): PaineisFalso {
   return {
     tempos: { categorias: [] },
@@ -77,6 +101,8 @@ export function paineisVazio(): PaineisFalso {
     equipe: painelVazio(),
     eu: meuPainel(),
     estacoes: {},
+    negocio: negocioVazio(),
+    recentes: [],
   }
 }
 
@@ -95,6 +121,8 @@ export function rotaPaineis(e: PaineisFalso, metodo: string, caminho: string, co
   if ((m = /^\/painel(\?periodo=(DIA|SEMANA))?$/.exec(p)) && metodo === 'GET') {
     return { status: 200, corpo: { ...e.equipe, periodo: m[2] ?? 'DIA' } }
   }
+  if (/^\/painel\/negocio(\?.*)?$/.test(p) && metodo === 'GET') return { status: 200, corpo: e.negocio }
+  if (p === '/painel/recentes' && metodo === 'GET') return { status: 200, corpo: e.recentes }
   if (p === '/painel/eu' && metodo === 'GET') {
     return e.eu ? { status: 200, corpo: e.eu } : { status: 403, corpo: { mensagem: 'Acesso só para garçom' } }
   }

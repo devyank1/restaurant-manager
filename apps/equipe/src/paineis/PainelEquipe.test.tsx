@@ -47,14 +47,14 @@ describe('Painel da equipe', () => {
 
   it('dono vê a meta da equipe no topo', async () => {
     painel.metaEquipe = [meta()]
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     const bloco = await screen.findByRole('region', { name: 'Meta da equipe' })
     expect(within(bloco).getByRole('meter', { name: 'Valor vendido pela equipe' })).toBeInTheDocument()
     expect(within(bloco).getByText(`${reais(120000)} de ${reais(200000)}`)).toBeInTheDocument()
   })
 
   it('sem meta mostra Definir em Metas', async () => {
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     const bloco = await screen.findByRole('region', { name: 'Meta da equipe' })
     expect(within(bloco).getByText(/Sem meta da equipe/)).toBeInTheDocument()
     await userEvent.click(within(bloco).getByRole('button', { name: 'Definir em Metas' }))
@@ -66,19 +66,20 @@ describe('Painel da equipe', () => {
       pessoa({ id: 'u-bruno', nome: 'Bruno', avisos: ['5 h em turno sem pausa'] }),
       pessoa({ emTurno: false, emTurnoDesde: null }),
     ]
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     const equipe = await screen.findByRole('region', { name: 'Equipe' })
     const cartoes = within(equipe).getAllByRole('article')
     expect(cartoes.map((c) => c.getAttribute('aria-label'))).toEqual(['Bruno', 'Ana'])
     expect(within(cartoes[0]).getByText('5 h em turno sem pausa')).toHaveClass('aviso-cuidado')
     expect(within(cartoes[0]).getByText(/^Em turno desde 18:00 · 0 mesas hoje$/)).toBeInTheDocument()
     expect(within(cartoes[1]).getByText(/^Fora do turno/)).toBeInTheDocument()
+    expect(cartoes[0].querySelector('.avatar')).toHaveTextContent('B')
     expect(equipe.innerHTML).not.toMatch(/perigo/)
   })
 
   it('cartão sem meta mostra Sem meta definida', async () => {
     painel.pessoas = [pessoa(), pessoa({ id: 'u-bruno', nome: 'Bruno', metas: [meta({ tipo: 'MESAS', alvo: 10, atual: 6 })] })]
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     const ana = await screen.findByRole('article', { name: 'Ana' })
     expect(within(ana).getByText('Sem meta definida')).toBeInTheDocument()
     const bruno = screen.getByRole('article', { name: 'Bruno' })
@@ -86,7 +87,7 @@ describe('Painel da equipe', () => {
   })
 
   it('Semana pede periodo=SEMANA', async () => {
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     await screen.findByRole('region', { name: 'Equipe' })
     const semana = screen.getByRole('button', { name: 'Semana' })
     expect(semana).toHaveAttribute('aria-pressed', 'false')
@@ -96,7 +97,7 @@ describe('Painel da equipe', () => {
   })
 
   it('socket painel-mudou recarrega', async () => {
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     await screen.findByRole('region', { name: 'Equipe' })
     const antes = pedidosDoPainel()
     act(() => {
@@ -105,14 +106,10 @@ describe('Painel da equipe', () => {
     await waitFor(() => expect(pedidosDoPainel()).toBeGreaterThan(antes))
   })
 
-  it('atalhos Estoque, Metas e Tempo de preparo navegam', async () => {
-    render(<PainelEquipe atencao={3} />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Estoque · 3 acabando' }))
-    expect(window.location.pathname).toBe('/estoque')
-    await userEvent.click(screen.getByRole('button', { name: 'Metas' }))
-    expect(window.location.pathname).toBe('/metas')
-    await userEvent.click(screen.getByRole('button', { name: 'Tempo de preparo' }))
-    expect(window.location.pathname).toBe('/tempos')
+  it('sem atalhos: o menu já leva a Estoque, Metas e Tempos', async () => {
+    render(<PainelEquipe />)
+    await screen.findByRole('region', { name: 'Equipe' })
+    expect(screen.queryByRole('navigation', { name: 'Atalhos' })).not.toBeInTheDocument()
   })
 
   it('operação: cozinha e bar, chamados e perdas', async () => {
@@ -124,7 +121,7 @@ describe('Painel da equipe', () => {
       chamadosDemorados: { quantidade: 2, mediaRespostaSeg: 95 },
       perdasSemana: [{ item: 'Tomate', unidade: 'G', quantidade: 1500, motivo: 'VALIDADE' }],
     }
-    render(<PainelEquipe atencao={0} />)
+    render(<PainelEquipe />)
     const op = await screen.findByRole('region', { name: 'Operação' })
     expect(within(op).getByText(/75% no tempo/)).toBeInTheDocument()
     expect(within(op).getByText(/2 chamados demoraram/)).toBeInTheDocument()

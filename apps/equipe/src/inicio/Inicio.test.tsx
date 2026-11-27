@@ -165,10 +165,10 @@ describe('Início', () => {
     expect(await within(minhas).findByText('2 prontos')).toHaveClass('selo--sucesso')
   })
 
-  it('dono não vê chamados, mesas nem produção: só o Estoque', async () => {
+  it('dono não vê chamados, mesas nem produção: só os números do negócio e a equipe', async () => {
     api.estado.chamados = [chamado({ id: 'c1' })]
     render(<Inicio usuario={{ ...ana, papel: 'DONO', emTurno: true, restauranteNome: 'Cantina Demo' }} />)
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Faturamento' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Meta da equipe' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Chamados' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Minhas mesas' })).not.toBeInTheDocument()

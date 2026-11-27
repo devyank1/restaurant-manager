@@ -1,12 +1,14 @@
 // Chamadas da etapa 4B: tempos de preparo, metas e painéis.
 import { chamar, enc, json } from './equipe'
 import type {
+  ItemRecente,
   MetaPessoa,
   MetasConfig,
   MetaValor,
   PainelEquipe,
   PainelEstacao,
   PainelGarcom,
+  PainelNegocio,
   PeriodoMeta,
   TemposCardapio,
   TipoPessoa,
@@ -41,3 +43,8 @@ export const salvarHorasSemPausa = (horasSemPausa: number) =>
 export const buscarPainel = (periodo: PeriodoMeta) => chamar<PainelEquipe>(`${E}/painel?periodo=${periodo}`)
 export const buscarMeuPainel = () => chamar<PainelGarcom>(`${E}/painel/eu`)
 export const buscarPainelEstacao = (estacao: string) => chamar<PainelEstacao>(`${E}/painel/estacao/${enc(estacao)}`)
+
+// Painel do negócio (gerente). `busca` sem "?" (ex.: "periodo=MES"); vazio = hoje.
+export const buscarNegocio = (busca: string) =>
+  chamar<PainelNegocio>(`${E}/painel/negocio${busca ? `?${busca}` : ''}`)
+export const buscarRecentes = () => chamar<ItemRecente[]>(`${E}/painel/recentes`)

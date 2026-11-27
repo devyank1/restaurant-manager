@@ -23,6 +23,14 @@ location /assets/ {
   try_files $uri =404;
 }
 
+# Fotos e vídeos dos pratos: ficam no build do cliente; o painel do gerente
+# mostra o quadro de cada vídeo em "Mais pedidos".
+location /demo/ {
+  alias /srv/cliente/demo/;
+  expires 7d;
+  add_header Cache-Control "public";
+}
+
 # Service worker e manifest: sempre a versão nova.
 location ~ ^/(sw\.js|manifest\.webmanifest)$ {
   add_header Cache-Control "no-cache";

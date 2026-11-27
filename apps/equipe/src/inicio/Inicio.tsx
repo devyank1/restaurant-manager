@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
-import { buscarResumo } from '../api/estoque'
 import { buscarChamados, buscarMesas } from '../api/equipe'
 import type { ChamadoEquipe, MesaResumo, UsuarioEquipe } from '../api/tipos'
 import { lerEtiqueta, suportaNfc } from '../nfc/lerEtiqueta'
 import { ativarNotificacoes, estadoNotificacoes, type EstadoPush } from '../push/ativarNotificacoes'
 import MeuDia from '../paineis/MeuDia'
+import PainelNegocio from '../paineis/negocio/PainelNegocio'
 import PainelEquipe from '../paineis/PainelEquipe'
 import { navegar } from '../rotas'
 import { useEquipeAoVivo } from '../tempo-real/useEquipeAoVivo'
@@ -30,17 +30,7 @@ export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
     void recarregarMesas()
   }, [recarregarChamados, recarregarMesas])
 
-  // Gerente: quantos itens do estoque pedem atenção (acabando + acabou).
-  const [atencao, setAtencao] = useState(0)
-  const recarregarEstoque = useMaisRecente(
-    () => (dono ? buscarResumo() : Promise.resolve(null)),
-    (r) => setAtencao(r ? r.acabando.length + r.acabou.length : 0),
-  )
-  useEffect(() => {
-    void recarregarEstoque()
-  }, [recarregarEstoque])
-
-  useEquipeAoVivo({ chamados: recarregarChamados, mesas: recarregarMesas, estoque: recarregarEstoque })
+  useEquipeAoVivo({ chamados: recarregarChamados, mesas: recarregarMesas })
 
   // Permissão já dada: reenvia a inscrição (celular trocado, cookie novo, chave nova).
   useEffect(() => {
@@ -94,7 +84,12 @@ export default function Inicio({ usuario }: { usuario: UsuarioEquipe }) {
       )}
       {avisoPush && <p className="faixa-aviso faixa-aviso--perigo">{avisoPush}</p>}
 
-      {dono && <PainelEquipe atencao={atencao} />}
+      {dono && (
+        <>
+          <PainelNegocio />
+          <PainelEquipe />
+        </>
+      )}
 
       {!dono && (
       <>

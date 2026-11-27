@@ -19,6 +19,8 @@ export default defineConfig({
       },
       // Tempo real da equipe (socket.io), com upgrade para WebSocket.
       '/socket.io': { target: 'http://localhost:3000', ws: true },
+      // Fotos e vídeos dos pratos vêm do app do cliente.
+      '/demo': 'http://localhost:5173',
     },
   },
   test: {

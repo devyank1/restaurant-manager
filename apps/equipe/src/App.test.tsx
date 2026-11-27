@@ -90,12 +90,12 @@ describe('App da equipe', () => {
     api.estado.usuario = { ...carla }
     window.history.replaceState({}, '', '/mesas')
     const { unmount } = render(<App />)
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Faturamento' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Todas as mesas' })).not.toBeInTheDocument()
     unmount()
     window.history.replaceState({}, '', '/producao')
     render(<App />)
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Faturamento' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Cozinha' })).not.toBeInTheDocument()
   })
 
@@ -103,7 +103,7 @@ describe('App da equipe', () => {
     api.estado.usuario = { ...carla }
     window.history.replaceState({}, '', '/')
     render(<App />)
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: 'Faturamento' })).toBeInTheDocument()
     expect(screen.queryByRole('switch', { name: 'Em turno' })).not.toBeInTheDocument()
   })
 
