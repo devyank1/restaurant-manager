@@ -6,6 +6,9 @@ import TelaMetaPessoa from './gestao/TelaMetaPessoa'
 import TelaMetas from './gestao/TelaMetas'
 import TelaTempos from './gestao/TelaTempos'
 import TelaConfiguracoes from './configuracoes/TelaConfiguracoes'
+import Central from './central/Central'
+import TelaGarcomCentral from './central/TelaGarcomCentral'
+import TelaLimites from './central/TelaLimites'
 import Inicio from './inicio/Inicio'
 import Topo from './inicio/Topo'
 import Login from './login/Login'
@@ -110,6 +113,12 @@ function TelasGerente({
 }) {
   if (rota.nome.startsWith('estoque')) return <TelaEstoqueRotas rota={rota} />
   switch (rota.nome) {
+    case 'central':
+      return <Central />
+    case 'central-garcom':
+      return <TelaGarcomCentral key={rota.id} id={rota.id} />
+    case 'limites':
+      return <TelaLimites />
     case 'tempos':
       return <TelaTempos />
     case 'metas':

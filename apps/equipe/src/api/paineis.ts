@@ -2,6 +2,10 @@
 import { chamar, enc, json } from './equipe'
 import type {
   ItemRecente,
+  CentralResposta,
+  DetalheGarcom,
+  LimitesAlerta,
+  TipoAlerta,
   MetaPessoa,
   MetasConfig,
   MetaValor,
@@ -48,3 +52,9 @@ export const buscarPainelEstacao = (estacao: string) => chamar<PainelEstacao>(`$
 export const buscarNegocio = (busca: string) =>
   chamar<PainelNegocio>(`${E}/painel/negocio${busca ? `?${busca}` : ''}`)
 export const buscarRecentes = () => chamar<ItemRecente[]>(`${E}/painel/recentes`)
+// Central de alertas (gerente)
+export const buscarCentral = () => chamar<CentralResposta>(`${E}/painel/central`)
+export const buscarDetalheGarcom = (id: string) => chamar<DetalheGarcom>(`${E}/painel/central/garcom/${enc(id)}`)
+export const buscarLimites = () => chamar<LimitesAlerta>(`${E}/painel/central/limites`)
+export const salvarLimite = (tipo: TipoAlerta, v: { ativo: boolean; valor: number | null }) =>
+  chamar<object>(`${E}/painel/central/limites/${tipo}`, json('PUT', v))

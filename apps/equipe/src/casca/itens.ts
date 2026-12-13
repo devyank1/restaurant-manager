@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react'
 import type { Rota } from '../rotas'
-import { IconeConfig, IconeEstoque, IconeMetas, IconePainel, IconeTempo } from './icones'
+import { IconeConfig, IconeEstoque, IconeMetas, IconePainel, IconeSino, IconeTempo } from './icones'
 
 export type ItemMenu = {
   caminho: string
@@ -9,7 +9,13 @@ export type ItemMenu = {
   ativo: (rota: Rota) => boolean
 }
 
-export const PAINEL: ItemMenu = { caminho: '/', rotulo: 'Painel', Icone: IconePainel, ativo: (r) => r.nome === 'inicio' }
+export const PAINEL: ItemMenu = { caminho: '/', rotulo: 'Painel', Icone: IconePainel, ativo: (r) => r.nome === 'inicio' || r.nome === 'dia' }
+export const CENTRAL: ItemMenu = {
+  caminho: '/central',
+  rotulo: 'Central',
+  Icone: IconeSino,
+  ativo: (r) => r.nome === 'central' || r.nome === 'central-garcom' || r.nome === 'limites',
+}
 export const ESTOQUE: ItemMenu = {
   caminho: '/estoque',
   rotulo: 'Estoque',
@@ -30,7 +36,7 @@ export const CONFIGURACOES: ItemMenu = {
   ativo: (r) => r.nome === 'configuracoes',
 }
 
-export const MENU: ItemMenu[] = [PAINEL, ESTOQUE, METAS, TEMPOS, CONFIGURACOES]
+export const MENU: ItemMenu[] = [PAINEL, CENTRAL, ESTOQUE, METAS, TEMPOS, CONFIGURACOES]
 
 /** Rótulo do item (Estoque mostra quantos itens pedem atenção). */
 export const rotuloDe = (item: ItemMenu, atencao: number): string =>
@@ -38,6 +44,6 @@ export const rotuloDe = (item: ItemMenu, atencao: number): string =>
 
 /** Título do topo: saudação no painel, nome da tela no resto. */
 export function tituloDe(rota: Rota, nome: string): string {
-  if (rota.nome === 'inicio') return `Olá, ${nome.trim().split(/\s+/)[0]}`
+  if (PAINEL.ativo(rota)) return `Olá, ${nome.trim().split(/\s+/)[0]}`
   return MENU.find((i) => i.ativo(rota))?.rotulo ?? ''
 }

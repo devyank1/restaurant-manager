@@ -16,7 +16,7 @@ import MenuLateral from './MenuLateral'
 import { linkSuporte, numeroSuporte } from './suporte'
 
 /** Telas do menu não têm Voltar; as internas voltam para a tela de cima. */
-const TELAS_DO_MENU: ReadonlySet<Rota['nome']> = new Set(['inicio', 'estoque', 'metas', 'tempos', 'configuracoes'])
+const TELAS_DO_MENU: ReadonlySet<Rota['nome']> = new Set(['inicio', 'dia', 'central', 'estoque', 'metas', 'tempos', 'configuracoes'])
 const voltaNaCasca = (rota: Rota) => (TELAS_DO_MENU.has(rota.nome) ? null : voltaDe(rota))
 
 /** Casca do app do gerente: menu lateral (PC), barra inferior (celular) e topo [spec §5.1]. */

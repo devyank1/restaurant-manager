@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { Rota } from '../rotas'
 import { IconeMais, IconeSair, IconeSuporte } from './icones'
-import { CONFIGURACOES, ESTOQUE, METAS, PAINEL, TEMPOS } from './itens'
+import { CENTRAL, CONFIGURACOES, ESTOQUE, METAS, PAINEL, TEMPOS } from './itens'
 import LinkMenu from './LinkMenu'
 
 /** Menu do celular: 3 telas principais e "Mais". */
@@ -18,7 +18,7 @@ export default function BarraInferior({
 }) {
   const [mais, setMais] = useState(false)
   const fechar = () => setMais(false)
-  const maisAtivo = TEMPOS.ativo(rota) || CONFIGURACOES.ativo(rota)
+  const maisAtivo = CENTRAL.ativo(rota) || TEMPOS.ativo(rota) || CONFIGURACOES.ativo(rota)
   return (
     <>
       <nav aria-label="Menu inferior" className="barra-inferior">
@@ -48,6 +48,7 @@ export default function BarraInferior({
               if (e.key === 'Escape') fechar()
             }}
           >
+            <LinkMenu item={CENTRAL} rota={rota} aoIr={fechar} />
             <LinkMenu item={TEMPOS} rota={rota} aoIr={fechar} />
             <LinkMenu item={CONFIGURACOES} rota={rota} aoIr={fechar} />
             {suporte && (

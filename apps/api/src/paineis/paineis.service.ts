@@ -4,9 +4,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Meta, PeriodoMeta, Prisma } from '@prisma/client';
+import { inicioDoDiaDeServico } from '../comum/dia-servico';
 import { exigirDono, exigirProducao } from '../equipe/papel';
 import type { UsuarioToken } from '../equipe/equipe.types';
 import { PrismaService } from '../prisma/prisma.service';
+import { confirmadasEm, fechadasEm, horaSP, type Intervalo } from './consultas';
 import { avisosDeCuidado } from './cuidado';
 import { MetasService } from './metas.service';
 import type {
@@ -18,8 +20,6 @@ import type {
 import { medirPedidos, type MedidaEstacao } from './pedidos-estacao';
 import { periodoDe } from './periodo';
 import { progresso, type ProgressoMeta } from './progresso';
-
-type Intervalo = { inicio: Date; fim: Date };
 
 /** Chamado que levou mais que isso para ser lido/resolvido = demorou. */
 export const CHAMADO_DEMORADO_SEG = 180;
@@ -394,17 +394,6 @@ export class PaineisService {
           String(a.motivo).localeCompare(String(b.motivo)),
       );
   }
-}
-
-function confirmadasEm(i: Intervalo): Prisma.RodadaWhereInput {
-  return {
-    status: 'CONFIRMADA',
-    confirmadaEm: { gte: i.inicio, lt: i.fim },
-  };
-}
-
-function fechadasEm(i: Intervalo): Prisma.SessaoMesaWhereInput {
-  return { status: 'FECHADA', fechadaEm: { gte: i.inicio, lt: i.fim } };
 }
 
 function total(m: Map<string | null, number>): number {
