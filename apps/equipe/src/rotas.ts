@@ -14,6 +14,7 @@ export type Rota =
   | { nome: 'central-garcom'; id: string }
   | { nome: 'limites' }
   | { nome: 'metas' }
+  | { nome: 'configuracoes' }
   | { nome: 'meta-pessoa'; id: string }
   | { nome: 'estoque-itens' }
   | { nome: 'estoque-item'; id: string }
@@ -39,13 +40,14 @@ export function lerRota(caminho: string, busca: string): Rota {
   if (caminho === '/tempos') return { nome: 'tempos' }
   const hoje = /^\/hoje\/([^/]+)$/.exec(caminho)?.[1]
   if (hoje) return { nome: 'hoje', estacao: decodeURIComponent(hoje) }
-  // '/' continua 'inicio': o App decide que o dono vê a Central ali; '/central' é um apelido explícito.
+  // '/' é o painel do gerente; a Central de alertas fica em '/central' e '/dia' é um apelido do painel.
   if (caminho === '/central') return { nome: 'central' }
   if (caminho === '/dia') return { nome: 'dia' }
   if (caminho === '/limites') return { nome: 'limites' }
   const garcomCentral = /^\/central\/garcom\/([^/]+)$/.exec(caminho)?.[1]
   if (garcomCentral) return { nome: 'central-garcom', id: decodeURIComponent(garcomCentral) }
   if (caminho === '/metas') return { nome: 'metas' }
+  if (caminho === '/configuracoes') return { nome: 'configuracoes' }
   const pessoa = /^\/metas\/garcom\/([^/]+)$/.exec(caminho)?.[1]
   if (pessoa) return { nome: 'meta-pessoa', id: decodeURIComponent(pessoa) }
   const estoque = lerEstoque(caminho)
@@ -92,6 +94,9 @@ export function voltaDe(rota: Rota): string | null {
       return '/estoque/compras'
     case 'meta-pessoa':
       return '/metas'
+    case 'central-garcom':
+    case 'limites':
+      return '/central'
     case 'estoque-itens':
     case 'estoque-receitas':
     case 'estoque-fornecedores':

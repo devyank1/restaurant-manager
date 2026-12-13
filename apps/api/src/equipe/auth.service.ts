@@ -24,6 +24,7 @@ export class AuthService {
   ): Promise<{ usuario: UsuarioEquipe; token: string } | null> {
     const usuario = await this.prisma.usuario.findUnique({
       where: { email: email.trim().toLowerCase() },
+      include: COM_RESTAURANTE,
     });
     if (!usuario || !(await conferirSenha(senha, usuario.senhaHash))) {
       return null;
@@ -55,7 +56,10 @@ export class AuthService {
   }
 
   async buscar(id: string): Promise<UsuarioEquipe | null> {
-    const usuario = await this.prisma.usuario.findUnique({ where: { id } });
+    const usuario = await this.prisma.usuario.findUnique({
+      where: { id },
+      include: COM_RESTAURANTE,
+    });
     return usuario && paraUsuarioEquipe(usuario);
   }
 
@@ -75,6 +79,7 @@ export class AuthService {
           emTurno,
           emTurnoDesde: emTurno ? (aberto?.inicio ?? agora) : null,
         },
+        include: COM_RESTAURANTE,
       });
       if (emTurno) {
         if (!aberto) {
@@ -100,11 +105,19 @@ export class AuthService {
   }
 }
 
-function paraUsuarioEquipe(usuario: Usuario): UsuarioEquipe {
+export const COM_RESTAURANTE = {
+  restaurante: { select: { nome: true } },
+} as const;
+
+export function paraUsuarioEquipe(
+  usuario: Omit<Usuario, 'foto'> & { restaurante: { nome: string } },
+): UsuarioEquipe {
   return {
     id: usuario.id,
     nome: usuario.nome,
     papel: usuario.papel,
     emTurno: usuario.emTurno,
+    restauranteNome: usuario.restaurante.nome,
+    fotoVersao: usuario.fotoVersao > 0 ? usuario.fotoVersao : null,
   };
 }

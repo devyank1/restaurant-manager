@@ -68,3 +68,15 @@ export function reaisNoCampo(centavos: number): string {
   const reais = Math.floor(centavos / 100)
   return resto === 0 ? String(reais) : `${reais},${String(resto).padStart(2, '0')}`
 }
+
+/** Variação contra o período anterior (inteiro, com sinal); null sem base para comparar. */
+export function variacao(
+  atual: number | null,
+  anterior: number | null,
+): { texto: string; sentido: 'subiu' | 'caiu' | 'igual' } | null {
+  if (atual === null || anterior === null || anterior === 0) return null
+  const pct = Math.round((100 * (atual - anterior)) / anterior)
+  if (pct > 0) return { texto: `+${pct}%`, sentido: 'subiu' }
+  if (pct < 0) return { texto: `−${-pct}%`, sentido: 'caiu' }
+  return { texto: '0%', sentido: 'igual' }
+}

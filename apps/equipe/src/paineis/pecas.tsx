@@ -1,3 +1,4 @@
+import Avatar from '../casca/Avatar'
 // Peças comuns dos painéis (dono e garçom): meta da equipe e cartão da pessoa.
 import type { CartaoPessoa, ProgressoMeta } from '../api/tipos'
 import { navegar } from '../rotas'
@@ -44,7 +45,10 @@ export function Cartao({ p }: { p: CartaoPessoa }) {
           {a}
         </p>
       ))}
-      <h3>{p.nome}</h3>
+      <h3 className="cartao-pessoa-nome">
+        <Avatar id={p.id} nome={p.nome} fotoVersao={p.fotoVersao} tamanho={32} />
+        {p.nome}
+      </h3>
       <p className="cartao-pessoa-turno">
         {textoTurno(p.emTurno, p.emTurnoDesde)}
         {` · ${p.mesasHoje} ${p.mesasHoje === 1 ? 'mesa' : 'mesas'} hoje`}

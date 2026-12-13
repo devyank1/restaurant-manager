@@ -12,7 +12,7 @@ describe('Conta da mesa', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     const mesa = mesa7()
     // Só a rodada confirmada (2 chopps, R$ 23,80): nada pendente.
     mesa.rodadas = mesa.rodadas.filter((r) => r.status === 'CONFIRMADA')

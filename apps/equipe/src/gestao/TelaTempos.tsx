@@ -71,7 +71,7 @@ export default function TelaTempos() {
 
   return (
     <main className="tela-estoque">
-      <BarraTitulo titulo="Tempo de preparo" />
+      <BarraTitulo titulo="Tempo de preparo" soLeitor />
       <p className="linha-estoque-sub">
         Quanto cada prato leva para ficar pronto. A produção fica amarela depois do tempo + 10% e vermelha no dobro.
         Prato sem tempo usa o padrão da categoria (ou 15 min).

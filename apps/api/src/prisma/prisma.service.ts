@@ -5,6 +5,11 @@ import { PrismaClient } from '@prisma/client';
 // sobe mesmo com o banco fora e o /health consegue reportar isso.
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleDestroy {
+  constructor() {
+    // A foto de perfil (bytes) só vem quando pedida com `select: { foto: true }`.
+    super({ omit: { usuario: { foto: true } } });
+  }
+
   async onModuleDestroy() {
     await this.$disconnect();
   }

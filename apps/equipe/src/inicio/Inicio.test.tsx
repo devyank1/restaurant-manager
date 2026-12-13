@@ -11,12 +11,12 @@ describe('Início', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     api.estado.mesas = mesasDemo
     vi.stubGlobal('fetch', api.fetch)
   })
 
-  const renderizar = () => render(<Inicio usuario={{ ...ana, emTurno: true }} />)
+  const renderizar = () => render(<Inicio usuario={{ ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }} />)
   const lista = () => screen.getByRole('list', { name: 'Chamados' })
 
   it('mostra os chamados do garçom com o tipo certo', async () => {
@@ -165,10 +165,10 @@ describe('Início', () => {
     expect(await within(minhas).findByText('2 prontos')).toHaveClass('selo--sucesso')
   })
 
-  it('dono não vê chamados, mesas nem produção: só o Estoque', async () => {
+  it('dono não vê chamados, mesas nem produção: só os números do negócio e a equipe', async () => {
     api.estado.chamados = [chamado({ id: 'c1' })]
-    render(<Inicio usuario={{ ...ana, papel: 'DONO', emTurno: true }} />)
-    expect(await screen.findByRole('button', { name: 'Estoque' })).toBeInTheDocument()
+    render(<Inicio usuario={{ ...ana, papel: 'DONO', emTurno: true, restauranteNome: 'Cantina Demo' }} />)
+    expect(await screen.findByRole('region', { name: 'Faturamento' })).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Meta da equipe' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Chamados' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Minhas mesas' })).not.toBeInTheDocument()

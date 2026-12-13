@@ -11,4 +11,6 @@ afterEach(() => {
   socketsFalsos.length = 0
   vi.unstubAllGlobals()
   window.history.replaceState({}, '', '/')
+  localStorage.clear()
+  delete document.documentElement.dataset.tema
 })

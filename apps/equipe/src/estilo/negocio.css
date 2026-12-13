@@ -1,0 +1,250 @@
+/* Painel do negócio (gerente): grade de 12 colunas no PC, uma coluna no celular. */
+
+.painel-negocio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4, 16px);
+}
+
+.barra-periodo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 16px;
+}
+
+.periodo-datas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.periodo-datas label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.periodo-datas input {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--superficie);
+  color: var(--texto);
+  color-scheme: inherit;
+}
+
+.periodo-aviso {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.grade-negocio {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.grade-negocio > * {
+  min-width: 0;
+}
+
+.g-cartoes {
+  grid-column: 1 / -1;
+}
+.g-linha,
+.g-recentes {
+  grid-column: span 8;
+}
+.g-mais,
+.g-rosca {
+  grid-column: span 4;
+}
+.g-barra {
+  grid-column: span 6;
+}
+
+.cartoes-numeros {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cartao-numero,
+.bloco-negocio {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  padding: 16px;
+  min-width: 0;
+}
+
+.g-mais > .bloco-negocio,
+.g-recentes > .bloco-negocio,
+.g-rosca > .bloco-negocio {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.bloco-negocio h2,
+.numero-rotulo {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+.numero-valor {
+  margin: 0;
+  font-size: 1.625rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
+}
+
+.numero-variacao {
+  margin: 4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--texto-apagado);
+}
+.numero-variacao--subiu {
+  color: var(--sucesso);
+}
+.numero-variacao--caiu {
+  color: var(--perigo);
+}
+
+.mesas-agora {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--texto-suave);
+}
+
+.bloco-cabeca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.bloco-cabeca h2 {
+  margin: 0;
+}
+
+.chips--pequenos .chip {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.8125rem;
+}
+
+.nota {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+  color: var(--texto-apagado);
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+.tabela-negocio {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.tabela-negocio th,
+.tabela-negocio td {
+  padding: 8px 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--borda);
+  white-space: nowrap;
+}
+.tabela-negocio thead th {
+  font-weight: 600;
+  color: var(--texto-apagado);
+  font-size: 0.75rem;
+}
+.tabela-negocio tbody th {
+  font-weight: 500;
+  white-space: normal;
+}
+.tabela-negocio tr:last-child > * {
+  border-bottom: 0;
+}
+.tabela-negocio .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.celula-prato {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.foto-prato {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--superficie-2);
+}
+.foto-prato--inicial {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-weight: 700;
+}
+
+.selo-situacao {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--superficie-2);
+  color: var(--texto-suave);
+}
+.selo-situacao--info {
+  color: var(--info);
+}
+.selo-situacao--alerta {
+  color: var(--alerta);
+}
+.selo-situacao--sucesso {
+  color: var(--sucesso);
+}
+.selo-situacao--perigo {
+  color: var(--perigo);
+}
+
+@media (max-width: 1023px) {
+  .g-linha,
+  .g-recentes,
+  .g-mais,
+  .g-rosca {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .grade-negocio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grade-negocio > * {
+    grid-column: 1 / -1;
+  }
+  .cartoes-numeros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .numero-valor {
+    font-size: 1.25rem;
+  }
+}

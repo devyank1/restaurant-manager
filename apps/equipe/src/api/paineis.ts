@@ -1,6 +1,7 @@
 // Chamadas da etapa 4B: tempos de preparo, metas e painéis.
 import { chamar, enc, json } from './equipe'
 import type {
+  ItemRecente,
   CentralResposta,
   DetalheGarcom,
   LimitesAlerta,
@@ -11,6 +12,7 @@ import type {
   PainelEquipe,
   PainelEstacao,
   PainelGarcom,
+  PainelNegocio,
   PeriodoMeta,
   TemposCardapio,
   TipoPessoa,
@@ -46,6 +48,10 @@ export const buscarPainel = (periodo: PeriodoMeta) => chamar<PainelEquipe>(`${E}
 export const buscarMeuPainel = () => chamar<PainelGarcom>(`${E}/painel/eu`)
 export const buscarPainelEstacao = (estacao: string) => chamar<PainelEstacao>(`${E}/painel/estacao/${enc(estacao)}`)
 
+// Painel do negócio (gerente). `busca` sem "?" (ex.: "periodo=MES"); vazio = hoje.
+export const buscarNegocio = (busca: string) =>
+  chamar<PainelNegocio>(`${E}/painel/negocio${busca ? `?${busca}` : ''}`)
+export const buscarRecentes = () => chamar<ItemRecente[]>(`${E}/painel/recentes`)
 // Central de alertas (gerente)
 export const buscarCentral = () => chamar<CentralResposta>(`${E}/painel/central`)
 export const buscarDetalheGarcom = (id: string) => chamar<DetalheGarcom>(`${E}/painel/central/garcom/${enc(id)}`)

@@ -27,6 +27,14 @@
   --info: #60a5fa;
   --info-fundo: rgba(96, 165, 250, 0.12);
 
+  /* Paleta categórica (fatias da rosca, iniciais do avatar) */
+  --cat-1: #ff7a45;
+  --cat-2: #60a5fa;
+  --cat-3: #4ade80;
+  --cat-4: #c084fc;
+  --cat-5: #facc15;
+  --cat-6: #f472b6;
+
   /* Nomes antigos (usados pelo seletor de opções compartilhado) */
   --preco: var(--sucesso);
   --preco-fundo: var(--sucesso-fundo);
@@ -58,6 +66,41 @@
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
+}
+
+/* Tema claro: só o gerente (data-tema vem de tema/tema.ts). */
+:root[data-tema='claro'] {
+  --fundo: #f6f6f7;
+  --superficie: #ffffff;
+  --superficie-2: #f1f1f3;
+  --borda: #e4e4e7;
+
+  --texto: #18181b;
+  --texto-suave: #52525b;
+  --texto-apagado: #71717a;
+
+  --destaque: #e0480c;
+  --destaque-fundo: rgba(240, 78, 15, 0.1);
+  --sucesso: #15803d;
+  --sucesso-fundo: rgba(22, 163, 74, 0.12);
+  --sucesso-escuro: #ffffff;
+  --alerta: #a16207;
+  --alerta-fundo: rgba(202, 138, 4, 0.14);
+  --perigo: #dc2626;
+  --perigo-fundo: rgba(220, 38, 38, 0.1);
+  --info: #2563eb;
+  --info-fundo: rgba(37, 99, 235, 0.1);
+
+  --cat-1: #e0480c;
+  --cat-2: #2563eb;
+  --cat-3: #16a34a;
+  --cat-4: #9333ea;
+  --cat-5: #ca8a04;
+  --cat-6: #db2777;
+
+  --sombra: 0 4px 16px rgba(24, 24, 27, 0.08);
+
+  color-scheme: light;
 }
 
 body {

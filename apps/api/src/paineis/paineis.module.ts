@@ -9,6 +9,7 @@ import { MetasController } from './metas.controller';
 import { PaineisController } from './paineis.controller';
 import { PaineisService } from './paineis.service';
 import { MetasService } from './metas.service';
+import { NegocioService } from './negocio.service';
 import { TemposController } from './tempos.controller';
 import { TemposService } from './tempos.service';
 
@@ -24,6 +25,7 @@ import { TemposService } from './tempos.service';
     TemposService,
     MetasService,
     PaineisService,
+    NegocioService,
     LimitesService,
     CentralService,
     CentralAgendador,

@@ -61,10 +61,12 @@ describe('App', () => {
     expect(await screen.findByText('Cantina Demo')).toBeInTheDocument()
   })
 
-  it('URL sem token mostra "Mesa não encontrada" sem buscar', async () => {
+  it('URL sem token pede para ler o QR code da mesa, sem buscar', async () => {
     window.history.pushState({}, '', '/')
     render(<App />)
-    expect(await screen.findByText('Mesa não encontrada')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo!' })).toBeInTheDocument()
+    expect(screen.getByText('Aponte a câmera do celular para o QR code da sua mesa para ver o cardápio.')).toBeInTheDocument()
+    expect(screen.queryByText('Mesa não encontrada')).not.toBeInTheDocument()
     expect(api.fetch).not.toHaveBeenCalled()
   })
 })

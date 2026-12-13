@@ -62,8 +62,8 @@ describe('rotas', () => {
     expect(lerRota('/central/garcom/u%2D1', '')).toEqual({ nome: 'central-garcom', id: 'u-1' })
     expect(voltaDe({ nome: 'central' })).toBeNull()
     expect(voltaDe({ nome: 'dia' })).toBe('/')
-    expect(voltaDe({ nome: 'limites' })).toBe('/')
-    expect(voltaDe({ nome: 'central-garcom', id: 'x' })).toBe('/')
+    expect(voltaDe({ nome: 'limites' })).toBe('/central')
+    expect(voltaDe({ nome: 'central-garcom', id: 'x' })).toBe('/central')
   })
 
   it('volta só aceita caminho interno', () => {

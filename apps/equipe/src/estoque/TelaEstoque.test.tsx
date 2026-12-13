@@ -98,11 +98,11 @@ describe('Início do estoque', () => {
     expect(screen.queryByRole('heading', { name: 'Estoque' })).not.toBeInTheDocument()
   })
 
-  it('dono vê o botão Estoque com quantos precisam de atenção', async () => {
-    window.history.pushState({}, '', '/dia')
+  it('dono vê no menu o Estoque com quantos precisam de atenção', async () => {
+    window.history.pushState({}, '', '/')
     render(<App />)
-    const botao = await screen.findByRole('button', { name: 'Estoque · 2 acabando' })
-    await userEvent.click(botao)
-    expect(await screen.findByRole('heading', { name: 'Estoque' })).toBeInTheDocument()
+    const [link] = await screen.findAllByRole('link', { name: 'Estoque · 2 acabando' })
+    await userEvent.click(link)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Estoque' })).toBeInTheDocument()
   })
 })

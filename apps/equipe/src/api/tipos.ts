@@ -8,6 +8,9 @@ export type UsuarioEquipe = {
   nome: string
   papel: Papel
   emTurno: boolean
+  restauranteNome: string
+  /** Versão da foto de perfil; null sem foto. */
+  fotoVersao: number | null
 }
 
 export type ChamadoEquipe = {
@@ -236,6 +239,7 @@ export type ProgressoMeta = {
 export type CartaoPessoa = {
   id: string
   nome: string
+  fotoVersao: number | null
   emTurno: boolean
   emTurnoDesde: string | null
   avisos: string[]
@@ -259,12 +263,6 @@ export type PainelEquipe = {
   metaEquipe: ProgressoMeta[]
   pessoas: CartaoPessoa[]
   operacao: {
-    faturamentoCentavos: number
-    contas: number
-    ticketMedioCentavos: number | null
-    porHora: { hora: number; rodadas: number }[]
-    porDiaSemana: { dia: number; mediaRodadas: number }[]
-    maisVendidos: { nome: string; quantidade: number }[]
     estacoes: MedidaEstacao[]
     chamadosDemorados: { quantidade: number; mediaRespostaSeg: number | null }
     perdasSemana: { item: string; unidade: Unidade; quantidade: number; motivo: MotivoPerda | null }[]
@@ -282,6 +280,68 @@ export type PainelEstacao = {
 
 /** Dados do socket `meta-batida`. */
 export type MetaBatida = { tipo: TipoMeta; periodo: PeriodoMeta; alvo: number }
+
+// ---------- Painel do negócio (gerente) ----------
+
+export type NumerosNegocio = {
+  faturamentoCentavos: number
+  mesasAtendidas: number
+  pedidos: number
+  ticketMedioCentavos: number | null
+}
+
+export type Granularidade = 'HORA' | 'DIA' | 'SEMANA'
+
+export type PainelNegocio = {
+  intervalo: { inicio: string; fim: string }
+  anterior: { inicio: string; fim: string }
+  granularidade: Granularidade
+  numeros: NumerosNegocio
+  numerosAnterior: NumerosNegocio
+  mesasAgora: { ocupadas: number; total: number }
+  serie: { inicio: string; faturamentoCentavos: number }[]
+  maisPedidos: {
+    pratoId: string
+    nome: string
+    posterUrl: string | null
+    categoria: string
+    quantidade: number
+    vendasCentavos: number
+  }[]
+  porCategoria: { categoria: string; vendasCentavos: number; itens: number }[]
+  porPagamento: { forma: FormaPagamento; faturamentoCentavos: number; contas: number }[]
+  porHora: { hora: number; rodadas: number }[]
+  porDiaSemana: { dia: number; mediaRodadas: number }[]
+}
+
+export type SituacaoItem = 'NA_FILA' | 'EM_PREPARO' | 'PRONTO' | 'ENTREGUE' | 'CANCELADO'
+
+export type ItemRecente = {
+  id: string
+  nome: string
+  posterUrl: string | null
+  mesa: number
+  quantidade: number
+  precoUnitarioCentavos: number
+  situacao: SituacaoItem
+  confirmadaEm: string
+}
+
+// ---------- Sino do gerente ----------
+
+export type TipoNotificacao = 'ESTOQUE_ACABANDO' | 'ESTOQUE_ZERADO' | 'PERDA' | 'META_BATIDA' | 'PEDIDO_CANCELADO'
+
+export type Notificacao = {
+  id: string
+  tipo: TipoNotificacao
+  titulo: string
+  detalhe: string
+  url: string
+  criadoEm: string
+  nova: boolean
+}
+
+export type Notificacoes = { naoVistas: number; itens: Notificacao[] }
 
 // Central de alertas do gerente (espelha apps/api/src/paineis)
 export type TipoAlerta =

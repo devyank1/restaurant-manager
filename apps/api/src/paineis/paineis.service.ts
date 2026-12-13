@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { Meta, PeriodoMeta } from '@prisma/client';
+import type { Meta, PeriodoMeta, Prisma } from '@prisma/client';
 import { inicioDoDiaDeServico } from '../comum/dia-servico';
 import { exigirDono, exigirProducao } from '../equipe/papel';
 import type { UsuarioToken } from '../equipe/equipe.types';
@@ -21,11 +21,8 @@ import { medirPedidos, type MedidaEstacao } from './pedidos-estacao';
 import { periodoDe } from './periodo';
 import { progresso, type ProgressoMeta } from './progresso';
 
-const DIA_MS = 24 * 60 * 60 * 1000;
 /** Chamado que levou mais que isso para ser lido/resolvido = demorou. */
 export const CHAMADO_DEMORADO_SEG = 180;
-const DIAS_MEDIA_SEMANA = 28;
-const MAIS_VENDIDOS = 10;
 
 const vazia = (estacao: string): MedidaEstacao => ({
   estacao,
@@ -223,6 +220,7 @@ export class PaineisService {
         return {
           id: u.id,
           nome: u.nome,
+          fotoVersao: u.fotoVersao > 0 ? u.fotoVersao : null,
           emTurno: u.emTurno,
           emTurnoDesde: u.emTurnoDesde?.toISOString() ?? null,
           avisos: avisosDeCuidado(
@@ -290,101 +288,12 @@ export class PaineisService {
     i: Intervalo,
     agora: Date,
   ): Promise<PainelEquipe['operacao']> {
-    const [
-      faturamento,
-      porHora,
-      porDiaSemana,
-      maisVendidos,
-      estacoes,
-      chamadosDemorados,
-      perdasSemana,
-    ] = await Promise.all([
-      this.faturamento(r, i),
-      this.porHora(r, i),
-      this.porDiaSemana(r, agora),
-      this.maisVendidos(r, i),
+    const [estacoes, chamadosDemorados, perdasSemana] = await Promise.all([
       this.medirEstacoes(r, i, agora),
       this.chamadosDemorados(r, i, agora),
       this.perdasSemana(r, agora),
     ]);
-    return {
-      ...faturamento,
-      porHora,
-      porDiaSemana,
-      maisVendidos,
-      estacoes,
-      chamadosDemorados,
-      perdasSemana,
-    };
-  }
-
-  private async faturamento(r: string, i: Intervalo) {
-    const a = await this.prisma.sessaoMesa.aggregate({
-      where: { restauranteId: r, ...fechadasEm(i) },
-      _sum: { totalCentavos: true },
-      _count: { _all: true },
-    });
-    const faturamentoCentavos = a._sum.totalCentavos ?? 0;
-    const contas = a._count._all;
-    return {
-      faturamentoCentavos,
-      contas,
-      ticketMedioCentavos:
-        contas > 0 ? Math.round(faturamentoCentavos / contas) : null,
-    };
-  }
-
-  /** Rodadas por hora do relógio em SP (só horas com movimento). */
-  private async porHora(r: string, i: Intervalo) {
-    const rodadas = await this.prisma.rodada.findMany({
-      where: { restauranteId: r, ...confirmadasEm(i) },
-      select: { confirmadaEm: true },
-    });
-    const conta = new Map<number, number>();
-    for (const { confirmadaEm } of rodadas) {
-      if (!confirmadaEm) continue;
-      const h = Number(horaSP.format(confirmadaEm));
-      conta.set(h, (conta.get(h) ?? 0) + 1);
-    }
-    return [...conta.entries()]
-      .sort(([a], [b]) => a - b)
-      .map(([hora, n]) => ({ hora, rodadas: n }));
-  }
-
-  /** Média de rodadas por dia da semana nos 28 dias de serviço anteriores. */
-  private async porDiaSemana(r: string, agora: Date) {
-    const hoje = inicioDoDiaDeServico(agora);
-    const desde = new Date(hoje.getTime() - DIAS_MEDIA_SEMANA * DIA_MS);
-    const rodadas = await this.prisma.rodada.findMany({
-      where: {
-        restauranteId: r,
-        ...confirmadasEm({ inicio: desde, fim: hoje }),
-      },
-      select: { confirmadaEm: true },
-    });
-    const conta = [0, 0, 0, 0, 0, 0, 0];
-    for (const { confirmadaEm } of rodadas) {
-      if (!confirmadaEm) continue;
-      // 05:00 em SP = 08:00Z do mesmo dia: getUTCDay é o dia da semana em SP.
-      conta[inicioDoDiaDeServico(confirmadaEm).getUTCDay()] += 1;
-    }
-    const semanas = DIAS_MEDIA_SEMANA / 7;
-    return conta.map((n, dia) => ({
-      dia,
-      mediaRodadas: Math.round((10 * n) / semanas) / 10,
-    }));
-  }
-
-  private async maisVendidos(r: string, i: Intervalo) {
-    const linhas = await this.prisma.itemRodada.groupBy({
-      by: ['nome'],
-      where: { restauranteId: r, rodada: confirmadasEm(i) },
-      _sum: { quantidade: true },
-    });
-    return linhas
-      .map((l) => ({ nome: l.nome, quantidade: l._sum.quantidade ?? 0 }))
-      .sort((a, b) => b.quantidade - a.quantidade || porNome(a, b))
-      .slice(0, MAIS_VENDIDOS);
+    return { estacoes, chamadosDemorados, perdasSemana };
   }
 
   private async medirEstacoes(

@@ -4,9 +4,10 @@ import type { NivelEstoque, Unidade } from '../api/tipos'
 import { falarQuantidade, formatarQuantidade } from './unidades'
 
 /** Título da tela (o Voltar fica no topo do app). */
-export function BarraTitulo({ titulo }: { titulo: string }) {
+/** `soLeitor`: o topo da casca já mostra o mesmo título; fica só para o leitor de tela. */
+export function BarraTitulo({ titulo, soLeitor = false }: { titulo: string; soLeitor?: boolean }) {
   return (
-    <div className="barra-titulo">
+    <div className={soLeitor ? 'so-leitor' : 'barra-titulo'}>
       <h2>{titulo}</h2>
     </div>
   )

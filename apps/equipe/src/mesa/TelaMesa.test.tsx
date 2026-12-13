@@ -12,7 +12,7 @@ describe('Tela da mesa', () => {
 
   beforeEach(() => {
     api = criarApiFalsa()
-    api.estado.usuario = { ...ana, emTurno: true }
+    api.estado.usuario = { ...ana, emTurno: true, restauranteNome: 'Cantina Demo' }
     api.estado.mesa = { tok7: mesa7() }
     api.estado.cardapio = cardapioDemo
     vi.stubGlobal('fetch', api.fetch)
@@ -197,9 +197,10 @@ describe('Tela da mesa', () => {
       try {
         confirmada().cancelavelAte = new Date(Date.now() + 65_000).toISOString()
         render(<TelaMesa token="tok7" />)
-        expect(await screen.findByRole('button', { name: 'Cancelar pedido (1:05)' })).toBeInTheDocument()
+        expect(await screen.findByRole('button', { name: /^Cancelar pedido \((1:05|1:04|1:03)\)$/ })).toBeInTheDocument()
         act(() => vi.advanceTimersByTime(5_000))
-        expect(screen.getByRole('button', { name: 'Cancelar pedido (1:00)' })).toBeInTheDocument()
+        // shouldAdvanceTime soma o tempo real do teste: máquina lenta anda 1–2 s a mais.
+        expect(screen.getByRole('button', { name: /^Cancelar pedido \((1:00|0:59|0:58)\)$/ })).toBeInTheDocument()
         act(() => vi.advanceTimersByTime(61_000))
         expect(screen.queryByRole('button', { name: /Cancelar pedido/ })).not.toBeInTheDocument()
       } finally {

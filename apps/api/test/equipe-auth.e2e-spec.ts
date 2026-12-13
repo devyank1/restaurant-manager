@@ -49,7 +49,10 @@ describe('login da equipe e turno', () => {
       .get('/equipe/eu')
       .set('Cookie', cookie)
       .expect(200);
-    expect(res.body).toMatchObject({ nome: 'Ana' });
+    expect(res.body).toMatchObject({
+      nome: 'Ana',
+      restauranteNome: 'Cantina Demo',
+    });
   });
 
   it('cookie adulterado → 401', async () => {

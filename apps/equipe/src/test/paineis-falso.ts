@@ -1,5 +1,6 @@
 // Parte de painéis, metas e tempos da API falsa (etapa 4B).
 import type {
+  ItemRecente,
   CentralResposta,
   LimitesAlerta,
   MedidaEstacao,
@@ -8,6 +9,7 @@ import type {
   PainelEquipe,
   PainelEstacao,
   PainelGarcom,
+  PainelNegocio,
   TemposCardapio,
 } from '../api/tipos'
 
@@ -20,6 +22,8 @@ export type PaineisFalso = {
   equipe: PainelEquipe
   eu: PainelGarcom | null
   estacoes: Record<string, PainelEstacao>
+  negocio: PainelNegocio
+  recentes: ItemRecente[]
   central: CentralResposta
   limites: LimitesAlerta
 }
@@ -43,6 +47,7 @@ export function meuPainel(
     eu: {
       id: 'u-ana',
       nome: 'Ana',
+      fotoVersao: null,
       emTurno: true,
       emTurnoDesde: null,
       avisos: [],
@@ -60,12 +65,6 @@ export function painelVazio(): PainelEquipe {
     metaEquipe: [],
     pessoas: [],
     operacao: {
-      faturamentoCentavos: 0,
-      contas: 0,
-      ticketMedioCentavos: null,
-      porHora: [],
-      porDiaSemana: [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, mediaRodadas: 0 })),
-      maisVendidos: [],
       estacoes: [],
       chamadosDemorados: { quantidade: 0, mediaRespostaSeg: null },
       perdasSemana: [],
@@ -73,6 +72,25 @@ export function painelVazio(): PainelEquipe {
   }
 }
 
+const numerosZerados = () => ({ faturamentoCentavos: 0, mesasAtendidas: 0, pedidos: 0, ticketMedioCentavos: null })
+
+/** Hoje sem nenhuma venda (série de 3 horas zeradas). */
+export function negocioVazio(): PainelNegocio {
+  return {
+    intervalo: { inicio: '2026-11-26T08:00:00.000Z', fim: '2026-11-26T11:00:00.000Z' },
+    anterior: { inicio: '2026-11-25T08:00:00.000Z', fim: '2026-11-25T11:00:00.000Z' },
+    granularidade: 'HORA',
+    numeros: numerosZerados(),
+    numerosAnterior: numerosZerados(),
+    mesasAgora: { ocupadas: 0, total: 12 },
+    serie: [8, 9, 10].map((h) => ({ inicio: `2026-11-26T${String(h).padStart(2, '0')}:00:00.000Z`, faturamentoCentavos: 0 })),
+    maisPedidos: [],
+    porCategoria: [],
+    porPagamento: [],
+    porHora: [],
+    porDiaSemana: [0, 1, 2, 3, 4, 5, 6].map((dia) => ({ dia, mediaRodadas: 0 })),
+  }
+}
 export const centralVazia = (): CentralResposta => ({
   verificadoEm: '2026-11-11T12:00:00.000Z',
   alertas: [],
@@ -110,6 +128,8 @@ export function paineisVazio(): PaineisFalso {
     equipe: painelVazio(),
     eu: meuPainel(),
     estacoes: {},
+    negocio: negocioVazio(),
+    recentes: [],
     central: centralVazia(),
     limites: limitesPadrao(),
   }
@@ -130,6 +150,8 @@ export function rotaPaineis(e: PaineisFalso, metodo: string, caminho: string, co
   if ((m = /^\/painel(\?periodo=(DIA|SEMANA))?$/.exec(p)) && metodo === 'GET') {
     return { status: 200, corpo: { ...e.equipe, periodo: m[2] ?? 'DIA' } }
   }
+  if (/^\/painel\/negocio(\?.*)?$/.test(p) && metodo === 'GET') return { status: 200, corpo: e.negocio }
+  if (p === '/painel/recentes' && metodo === 'GET') return { status: 200, corpo: e.recentes }
   if (p === '/painel/central' && metodo === 'GET') return { status: 200, corpo: e.central }
   if (p === '/painel/central/limites' && metodo === 'GET') return { status: 200, corpo: e.limites }
   if ((m = /^\/painel\/central\/limites\/([A-Z_]+)$/.exec(p)) && metodo === 'PUT') {

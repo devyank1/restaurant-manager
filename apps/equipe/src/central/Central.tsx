@@ -64,7 +64,7 @@ export default function Central() {
       {dados && (
         <>
           <header className="central-topo">
-            <h1>Agora</h1>
+            <h2>Agora</h2>
             <span className="central-hora">{`Atualizado às ${hora.format(new Date(dados.verificadoEm))}`}</span>
           </header>
 
